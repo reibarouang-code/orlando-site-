@@ -21,10 +21,18 @@ import {
   getPublicationCategories,
   getSkillCategories,
   hasValidationErrors,
+  resolvePageFromLocation,
   sanitizeContactInput,
   validateContactForm,
   validatePortraitFile,
 } from './portfolioLogic';
+
+test('resolvePageFromLocation resolves hash, pathname, aliases, and safe fallback', () => {
+  assert.equal(resolvePageFromLocation('/', '#perfil', PAGE_ORDER), 'perfil');
+  assert.equal(resolvePageFromLocation('/projetos', '', PAGE_ORDER), 'projetos');
+  assert.equal(resolvePageFromLocation('/sobre-mim/', '', PAGE_ORDER), 'sobre');
+  assert.equal(resolvePageFromLocation('/desconhecida', '', PAGE_ORDER), 'casa');
+});
 
 test('getAdjacentPage navigates cleanly and respects start/end boundaries', () => {
   assert.equal(getAdjacentPage('casa', 'prev', PAGE_ORDER), null);

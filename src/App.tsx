@@ -10,6 +10,7 @@ import {
   applyBoundaryResistance,
   evaluateHorizontalSwipe,
   getAdjacentPage,
+  resolvePageFromLocation,
 } from './utils/portfolioLogic';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -22,11 +23,11 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 
 function getInitialPage(): PageId {
-  const hash = window.location.hash.replace('#', '') as PageId;
-  if (PAGE_ORDER.includes(hash)) {
-    return hash;
-  }
-  return 'casa';
+  return resolvePageFromLocation(
+    window.location.pathname,
+    window.location.hash,
+    PAGE_ORDER
+  );
 }
 
 export default function App() {

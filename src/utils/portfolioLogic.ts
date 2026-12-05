@@ -52,6 +52,37 @@ const ALLOWED_IMAGE_TYPES = [
 ];
 const MAX_PORTRAIT_BYTES = 8 * 1024 * 1024; // 8 MB
 
+export function resolvePageFromLocation(
+  pathname: string,
+  hash: string,
+  order: PageId[]
+): PageId {
+  const cleanHash = hash.replace(/^#/, '').trim().toLowerCase() as PageId;
+  if (order.includes(cleanHash)) {
+    return cleanHash;
+  }
+
+  const cleanPath = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  const pathAliases: Record<string, PageId> = {
+    '': 'casa',
+    home: 'casa',
+    'sobre-mim': 'sobre',
+    biblioteca: 'publicacoes',
+    contacto: 'contactos',
+    contact: 'contactos',
+  };
+
+  if (cleanPath in pathAliases && order.includes(pathAliases[cleanPath])) {
+    return pathAliases[cleanPath];
+  }
+
+  if (order.includes(cleanPath as PageId)) {
+    return cleanPath as PageId;
+  }
+
+  return 'casa';
+}
+
 export function getAdjacentPage(
   current: PageId,
   direction: 'next' | 'prev',
