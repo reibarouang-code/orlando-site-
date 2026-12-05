@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-obsidian: #050505;
+  --color-surface: #111111;
+  --color-surface-elevated: #171717;
+  --color-softwhite: #F5F5F5;
+  --color-gold: #C8A45D;
+}
+
+@layer base {
+  html {
+    background-color: #050505;
+    color: #F5F5F5;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #050505;
+    color: #F5F5F5;
+    letter-spacing: 0.01em;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #C8A45D;
+    outline-offset: 3px;
+  }
+}
+
+/* ==========================================================================
+   LIQUID GLASS REAL — MULTI-LAYER OPTICAL REFRACTION SYSTEM
+   ========================================================================== */
+.liquid-glass {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(26, 26, 30, 0.56) 44%,
+    rgba(14, 14, 17, 0.72) 100%
+  );
+  backdrop-filter: blur(28px) saturate(185%) contrast(106%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%) contrast(106%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.08),
+    0 24px 56px -14px rgba(0, 0, 0, 0.85);
+}
+
+.liquid-glass-card {
+  position: relative;
+  background:
+    radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 20%),
+      rgba(255, 255, 255, 0.085),
+      rgba(200, 164, 93, 0.03) 35%,
+      transparent 70%
+    ),
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(17, 17, 20, 0.86) 42%,
+      rgba(10, 10, 12, 0.94) 100%
+    );
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.03),
+    0 18px 42px -16px rgba(0, 0, 0, 0.78);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 240ms ease;
+}
+
+.liquid-glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 0 rgba(200, 164, 93, 0.08),
+    0 24px 52px -14px rgba(0, 0, 0, 0.88);
+}
+
+.liquid-glass-button {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 55%,
+    rgba(200, 164, 93, 0.08) 100%
+  );
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 12px 28px -10px rgba(0, 0, 0, 0.7);
+}
+
+.liquid-glass-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.liquid-glass-button:hover::after {
+  transform: translateX(110%);
+}
+
+.liquid-glass-button:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(200, 164, 93, 0.24) 0%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  border-color: rgba(200, 164, 93, 0.5);
+}
+
+.liquid-glass-active {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(200, 164, 93, 0.18) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+    0 6px 18px -4px rgba(200, 164, 93, 0.28);
+}
+
+/* Transições de página horizontais estilo iOS */
+@keyframes pageEnterNext {
+  from {
+    opacity: 0;
+    transform: translate3d(32px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageEnterPrev {
+  from {
+    opacity: 0;
+    transform: translate3d(-32px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageEnterFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-page-next {
+  animation: pageEnterNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-prev {
+  animation: pageEnterPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-fade {
+  animation: pageEnterFade 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes floatSubtle {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.animate-float-subtle {
+  animation: floatSubtle 7s ease-in-out infinite;
+}
+
+/* Esconde barras de scroll em faixas horizontais mantendo o gesto nativo */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,267 @@
+import type {
+  PageId,
+  ProjectCategory,
+  ProjectItem,
+  PublicationCategory,
+  PublicationItem,
+  SkillCategory,
+  SkillDomain,
+  SocialChannelConfig,
+} from '../data/portfolioData';
+
+export interface ContactFormValues {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}
+
+export interface ContactValidationErrors {
+  name?: string;
+  email?: string;
+  subject?: string;
+  message?: string;
+}
+
+export interface PortraitValidationResult {
+  valid: boolean;
+  error?: string;
+}
+
+export interface SwipeEvaluationInput {
+  dx: number;
+  dy: number;
+  durationMs: number;
+  currentIndex: number;
+  totalPages: number;
+  distanceThreshold?: number;
+  velocityThreshold?: number;
+}
+
+export interface SwipeEvaluationResult {
+  direction: 'next' | 'prev' | 'none';
+  targetIndex: number;
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ALLOWED_IMAGE_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+];
+const MAX_PORTRAIT_BYTES = 8 * 1024 * 1024; // 8 MB
+
+export function getAdjacentPage(
+  current: PageId,
+  direction: 'next' | 'prev',
+  order: PageId[]
+): PageId | null {
+  const index = order.indexOf(current);
+  if (index === -1) return null;
+
+  if (direction === 'next') {
+    return index < order.length - 1 ? order[index + 1] : null;
+  }
+  return index > 0 ? order[index - 1] : null;
+}
+
+export function applyBoundaryResistance(
+  dx: number,
+  currentIndex: number,
+  totalPages: number
+): number {
+  const atStart = currentIndex <= 0 && dx > 0;
+  const atEnd = currentIndex >= totalPages - 1 && dx < 0;
+  if (atStart || atEnd) {
+    return dx * 0.25;
+  }
+  return dx;
+}
+
+export function evaluateHorizontalSwipe({
+  dx,
+  dy,
+  durationMs,
+  currentIndex,
+  totalPages,
+  distanceThreshold = 64,
+  velocityThreshold = 0.45,
+}: SwipeEvaluationInput): SwipeEvaluationResult {
+  const absX = Math.abs(dx);
+  const absY = Math.abs(dy);
+
+  if (absX < 18 || absX <= absY * 1.25) {
+    return { direction: 'none', targetIndex: currentIndex };
+  }
+
+  const safeDuration = Math.max(durationMs, 1);
+  const velocity = absX / safeDuration;
+  const triggered = absX >= distanceThreshold || velocity >= velocityThreshold;
+
+  if (!triggered) {
+    return { direction: 'none', targetIndex: currentIndex };
+  }
+
+  if (dx < 0 && currentIndex < totalPages - 1) {
+    return { direction: 'next', targetIndex: currentIndex + 1 };
+  }
+
+  if (dx > 0 && currentIndex > 0) {
+    return { direction: 'prev', targetIndex: currentIndex - 1 };
+  }
+
+  return { direction: 'none', targetIndex: currentIndex };
+}
+
+export function buildWhatsAppUrl(
+  phoneNumber: string | null,
+  presetMessage?: string
+): string | null {
+  if (!phoneNumber) return null;
+  const digits = phoneNumber.replace(/\D/g, '');
+  if (digits.length < 7) return null;
+  const query = presetMessage
+    ? `?text=${encodeURIComponent(presetMessage.trim())}`
+    : '';
+  return `https://wa.me/${digits}${query}`;
+}
+
+export function buildMailtoUrl(
+  email: string | null,
+  subject?: string
+): string | null {
+  if (!email) return null;
+  const trimmed = email.trim();
+  if (!EMAIL_REGEX.test(trimmed)) return null;
+  const query = subject ? `?subject=${encodeURIComponent(subject.trim())}` : '';
+  return `mailto:${trimmed}${query}`;
+}
+
+export function getConfirmedSocialChannels(
+  channels: SocialChannelConfig[]
+): Array<SocialChannelConfig & { url: string }> {
+  return channels.filter(
+    (channel): channel is SocialChannelConfig & { url: string } =>
+      Boolean(channel.url && /^https?:\/\//i.test(channel.url.trim()))
+  );
+}
+
+export function getProjectCategories(projects: ProjectItem[]): ProjectCategory[] {
+  const seen = new Set<ProjectCategory>(['Todos']);
+  for (const project of projects) {
+    seen.add(project.category);
+  }
+  return Array.from(seen);
+}
+
+export function filterProjectsByCategory(
+  projects: ProjectItem[],
+  category: ProjectCategory
+): ProjectItem[] {
+  if (category === 'Todos') {
+    return projects;
+  }
+  return projects.filter((project) => project.category === category);
+}
+
+export function getPublicationCategories(
+  publications: PublicationItem[]
+): PublicationCategory[] {
+  const seen = new Set<PublicationCategory>(['Todas']);
+  for (const item of publications) {
+    seen.add(item.category);
+  }
+  return Array.from(seen);
+}
+
+export function filterPublicationsByCategory(
+  publications: PublicationItem[],
+  category: PublicationCategory
+): PublicationItem[] {
+  if (category === 'Todas') {
+    return publications;
+  }
+  return publications.filter((item) => item.category === category);
+}
+
+export function getSkillCategories(skills: SkillDomain[]): SkillCategory[] {
+  const seen = new Set<SkillCategory>(['Todas']);
+  for (const skill of skills) {
+    seen.add(skill.category);
+  }
+  return Array.from(seen);
+}
+
+export function filterSkillsByCategory(
+  skills: SkillDomain[],
+  category: SkillCategory
+): SkillDomain[] {
+  if (category === 'Todas') {
+    return skills;
+  }
+  return skills.filter((skill) => skill.category === category);
+}
+
+export function sanitizeContactInput(
+  values: ContactFormValues
+): ContactFormValues {
+  return {
+    name: values.name.trim(),
+    email: values.email.trim(),
+    subject: values.subject.trim(),
+    message: values.message.trim(),
+  };
+}
+
+export function validateContactForm(
+  rawValues: ContactFormValues
+): ContactValidationErrors {
+  const values = sanitizeContactInput(rawValues);
+  const errors: ContactValidationErrors = {};
+
+  if (values.name.length < 2) {
+    errors.name = 'Indique o seu nome (mínimo 2 caracteres).';
+  }
+
+  if (!values.email) {
+    errors.email = 'Indique um endereço de email.';
+  } else if (!EMAIL_REGEX.test(values.email)) {
+    errors.email = 'Introduza um endereço de email válido.';
+  }
+
+  if (values.subject.length < 3) {
+    errors.subject = 'Indique o assunto da mensagem (mínimo 3 caracteres).';
+  }
+
+  if (values.message.length < 10) {
+    errors.message = 'Escreva uma mensagem com pelo menos 10 caracteres.';
+  }
+
+  return errors;
+}
+
+export function hasValidationErrors(errors: ContactValidationErrors): boolean {
+  return Object.values(errors).some((value) => Boolean(value));
+}
+
+export function validatePortraitFile(file: {
+  type: string;
+  size: number;
+}): PortraitValidationResult {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return {
+      valid: false,
+      error: 'Formato não suportado. Utilize JPG, PNG, WebP ou AVIF.',
+    };
+  }
+
+  if (file.size <= 0 || file.size > MAX_PORTRAIT_BYTES) {
+    return {
+      valid: false,
+      error: 'A imagem deve ter no máximo 8 MB.',
+    };
+  }
+
+  return { valid: true };
+}

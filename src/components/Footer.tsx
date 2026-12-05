@@ -1,0 +1,66 @@
+import { ArrowUpRight } from 'lucide-react';
+import {
+  CONTACT_INFO,
+  NAV_DESTINATIONS,
+  SITE_IDENTITY,
+  type PageId,
+} from '../data/portfolioData';
+
+interface FooterProps {
+  onNavigate: (page: PageId) => void;
+}
+
+export function Footer({ onNavigate }: FooterProps) {
+  return (
+    <footer className="border-t border-white/10 bg-[#050505] pt-14 pb-28 lg:pb-14">
+      <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
+          <div>
+            <p className="font-serif text-2xl font-semibold tracking-wider text-[#F5F5F5]">
+              {SITE_IDENTITY.name}.
+            </p>
+            <p className="mt-1 text-xs font-medium tracking-[0.2em] text-[#C8A45D]">
+              {SITE_IDENTITY.descriptor}
+            </p>
+            <p className="mt-4 font-serif text-lg italic text-[#D4D4D8]">
+              “{SITE_IDENTITY.footerQuote}”
+            </p>
+          </div>
+
+          <div className="flex flex-col items-start gap-4 md:items-end">
+            <nav
+              aria-label="Links do rodapé"
+              className="flex flex-wrap gap-5 text-xs text-[#A1A1AA]"
+            >
+              {NAV_DESTINATIONS.map((dest) => (
+                <button
+                  key={dest.id}
+                  type="button"
+                  onClick={() => onNavigate(dest.id)}
+                  className="transition-colors hover:text-[#F5F5F5]"
+                >
+                  {dest.shortLabel}
+                </button>
+              ))}
+            </nav>
+
+            <a
+              href={CONTACT_INFO.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#D4D4D8] transition-colors hover:text-[#C8A45D]"
+            >
+              <span>Instagram: {CONTACT_INFO.instagramHandle}</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-white/8 pt-6 text-xs text-[#71717A] sm:flex-row">
+          <p>© 2026 ORLANDO. Todos os direitos reservados.</p>
+          <p>{SITE_IDENTITY.location}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
