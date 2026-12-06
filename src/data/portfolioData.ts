@@ -185,9 +185,10 @@ export const SITE_IDENTITY: SiteIdentityConfig = {
   descriptor: 'DIGITAL CREATIVE.',
   role: 'Criador Digital & Empreendedor',
   location: 'Angola',
-  headline: 'Transformando ideias em experiências digitais.',
+  headline:
+    'Design, Sites, Redes Sociais e Automação para Marcas que Querem Vender Mais.',
   subheadline:
-    'Criador digital, empreendedor e entusiasta de tecnologia, criatividade e desenvolvimento intelectual. Concebo plataformas, narrativas e experiências onde estética minimalista e pensamento crítico convergem.',
+    'Soluções digitais com estética premium, planos claros a partir de 15.000 Kz e execução focada em resultado real.',
   footerQuote: 'Construindo ideias. Criando possibilidades.',
   portrait: {
     /** Fotografia oficial do proprietário */
@@ -633,6 +634,343 @@ export const CONTACT_INFO: ContactInfoConfig = {
 };
 
 export const DEFAULT_CUSTOM_ITEMS: CustomContentItem[] = [];
+
+export const FALLBACK_WHATSAPP_NUMBER = '+244 933 239 701';
+
+export const PAYPAY_DETAILS = {
+  methodName: 'PayPay',
+  entity: '10116',
+  reference: '933239701',
+} as const;
+
+export type PlanTierId = 'basico' | 'medio' | 'premium' | 'plus';
+
+export interface ServicePlanTier {
+  id: PlanTierId;
+  name: 'Básico' | 'Médio' | 'Premium' | 'Plus';
+  priceLabel: string;
+  deliverables: string;
+  recommended?: boolean;
+}
+
+export type ServiceId =
+  | 'identidade-visual'
+  | 'criacao-sites'
+  | 'redes-sociais'
+  | 'automacao';
+
+export interface ServiceCatalogItem {
+  id: ServiceId;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  startingPrice: string;
+  imageUrl: string;
+  imageAlt: string;
+  plans: ServicePlanTier[];
+}
+
+export const SERVICE_PLANS: ServiceCatalogItem[] = [
+  {
+    id: 'identidade-visual',
+    title: 'Identidade Visual & Branding',
+    shortTitle: 'Identidade Visual',
+    subtitle:
+      'Posicionamento visual memorável, coerência estética e presença de alto padrão para a sua marca.',
+    startingPrice: '15.000 Kz',
+    imageUrl: '/src/assets/images/service_branding_thumb_1796586510187.jpg',
+    imageAlt: 'Cartão de identidade visual em dourado escovado sobre pedra escura',
+    plans: [
+      {
+        id: 'basico',
+        name: 'Básico',
+        priceLabel: '15.000 Kz',
+        deliverables:
+          'Logótipo principal, paleta de cores e versão de perfil.',
+      },
+      {
+        id: 'medio',
+        name: 'Médio',
+        priceLabel: '28.000 Kz',
+        deliverables:
+          'Logótipo + variações, tipografia e kit para redes sociais.',
+      },
+      {
+        id: 'premium',
+        name: 'Premium',
+        priceLabel: '45.000 Kz',
+        recommended: true,
+        deliverables:
+          'Identidade visual completa, kit de artes base e guia rápido de marca.',
+      },
+      {
+        id: 'plus',
+        name: 'Plus',
+        priceLabel: '70.000 Kz',
+        deliverables:
+          'Identidade total, brandbook, peças promocionais e prioridade máxima.',
+      },
+    ],
+  },
+  {
+    id: 'criacao-sites',
+    title: 'Criação de Sites',
+    shortTitle: 'Criação de Sites',
+    subtitle:
+      'Interfaces responsivas em padrão internacional, rápidas no telemóvel e orientadas a gerar pedidos no WhatsApp.',
+    startingPrice: '15.000 Kz',
+    imageUrl: '/src/assets/images/service_websites_thumb_1796586511285.jpg',
+    imageAlt: 'Portátil e smartphone exibindo site moderno em tema escuro e dourado',
+    plans: [
+      {
+        id: 'basico',
+        name: 'Básico',
+        priceLabel: '15.000 Kz',
+        deliverables:
+          'Página única / link-bio profissional responsivo com botão para WhatsApp.',
+      },
+      {
+        id: 'medio',
+        name: 'Médio',
+        priceLabel: '30.000 Kz',
+        deliverables:
+          'Landing page estratégica completa com foco em conversão e CTA.',
+      },
+      {
+        id: 'premium',
+        name: 'Premium',
+        priceLabel: '55.000 Kz',
+        recommended: true,
+        deliverables:
+          'Site completo multi-secções ou catálogo/portfólio otimizado para mobile e PC.',
+      },
+      {
+        id: 'plus',
+        name: 'Plus',
+        priceLabel: '85.000 Kz',
+        deliverables:
+          'Site completo com estrutura avançada, SEO base, performance e prioridade.',
+      },
+    ],
+  },
+  {
+    id: 'redes-sociais',
+    title: 'Gestão de Redes Sociais',
+    shortTitle: 'Redes Sociais',
+    subtitle:
+      'Direção criativa, consistência de publicação e criativos pensados para atrair atenção qualificada e vendas.',
+    startingPrice: '15.000 Kz',
+    imageUrl: '/src/assets/images/service_social_thumb_1796586510626.jpg',
+    imageAlt: 'Grelha visual de feed de redes sociais em estética escura e dourada',
+    plans: [
+      {
+        id: 'basico',
+        name: 'Básico',
+        priceLabel: '15.000 Kz',
+        deliverables:
+          '6 artes/criativos estratégicos + legendas prontas para publicar.',
+      },
+      {
+        id: 'medio',
+        name: 'Médio',
+        priceLabel: '28.000 Kz',
+        deliverables:
+          '12 artes/criativos, calendário de publicação e otimização de bio/destaques.',
+      },
+      {
+        id: 'premium',
+        name: 'Premium',
+        priceLabel: '45.000 Kz',
+        recommended: true,
+        deliverables:
+          '20 artes/criativos, estratégia de conteúdo para vendas e acompanhamento.',
+      },
+      {
+        id: 'plus',
+        name: 'Plus',
+        priceLabel: '75.000 Kz',
+        deliverables:
+          'Produção mensal reforçada, criativos de alto impacto, resposta rápida e prioridade.',
+      },
+    ],
+  },
+  {
+    id: 'automacao',
+    title: 'Automação & Soluções Digitais',
+    shortTitle: 'Automação Digital',
+    subtitle:
+      'Atendimento rápido, qualificação automática de clientes e fluxos digitais que trabalham 24 horas pela sua marca.',
+    startingPrice: '15.000 Kz',
+    imageUrl: '/src/assets/images/service_automation_thumb_1796586511376.jpg',
+    imageAlt: 'Blocos de vidro fumado interligados por linhas douradas representando automação digital',
+    plans: [
+      {
+        id: 'basico',
+        name: 'Básico',
+        priceLabel: '15.000 Kz',
+        deliverables:
+          'Configuração inicial de mensagens automáticas e respostas rápidas no WhatsApp.',
+      },
+      {
+        id: 'medio',
+        name: 'Médio',
+        priceLabel: '28.000 Kz',
+        deliverables:
+          'Fluxo de atendimento estruturado para organizar leads e pedidos.',
+      },
+      {
+        id: 'premium',
+        name: 'Premium',
+        priceLabel: '45.000 Kz',
+        recommended: true,
+        deliverables:
+          'Automação completa de atendimento e integração de fluxos digitais.',
+      },
+      {
+        id: 'plus',
+        name: 'Plus',
+        priceLabel: '70.000 Kz',
+        deliverables:
+          'Sistema de automação avançado, ajustes contínuos e suporte prioritário.',
+      },
+    ],
+  },
+];
+
+export interface CaseStudyItem {
+  id: string;
+  category: string;
+  title: string;
+  whatWasDone: string;
+  result: string;
+  priceOrValue: string | null;
+  imageUrl: string | null;
+  imageAlt: string;
+  isDemo?: boolean;
+}
+
+export const DEMO_CASE_STUDIES: CaseStudyItem[] = [
+  {
+    id: 'demo-identidade-ava',
+    category: 'Identidade Visual',
+    title: 'Identidade & Papelaria Executiva AVA',
+    whatWasDone:
+      'Conceção de símbolo minimalista, aplicação em hot-stamping dourado, paleta escura e manual rápido de marca.',
+    result:
+      'Posicionamento instantâneo no segmento premium e consistência visual pronta para cartão, perfil e campanhas.',
+    priceOrValue: 'A partir de 15.000 Kz',
+    imageUrl: '/src/assets/images/service_branding_thumb_1796586510187.jpg',
+    imageAlt: 'Identidade visual com acabamento em ouro escovado sobre pedra grafite',
+    isDemo: true,
+  },
+  {
+    id: 'demo-criacao-sites-aura',
+    category: 'Criação de Sites',
+    title: 'Site Editorial & Landing Page de Conversão',
+    whatWasDone:
+      'Interface responsiva para desktop e telemóvel com carregamento leve, hierarquia clara e CTAs diretos para WhatsApp.',
+    result:
+      'Navegação sem fricção e maior taxa de conversão de visitantes em pedidos de orçamento.',
+    priceOrValue: 'A partir de 15.000 Kz',
+    imageUrl: '/src/assets/images/service_websites_thumb_1796586511285.jpg',
+    imageAlt: 'Site editorial exibido em portátil e smartphone sobre mesa escura',
+    isDemo: true,
+  },
+  {
+    id: 'demo-redes-curated',
+    category: 'Redes Sociais',
+    title: 'Direção Visual de Feed & Campanhas Instagram',
+    whatWasDone:
+      'Planeamento estético de grelha mensal, 12+ criativos em estética dark/ouro, legendas persuasivas e organização de destaques.',
+    result:
+      'Perfil coeso com aparência de marca consolidada e aumento consistente nas mensagens recebidas.',
+    priceOrValue: 'A partir de 15.000 Kz',
+    imageUrl: '/src/assets/images/service_social_thumb_1796586510626.jpg',
+    imageAlt: 'Feed estratégico de Instagram com estética escura e detalhes dourados',
+    isDemo: true,
+  },
+  {
+    id: 'demo-automacao-whatsapp',
+    category: 'Automação',
+    title: 'Fluxo de Atendimento & Triagem no WhatsApp',
+    whatWasDone:
+      'Estruturação de mensagens automáticas, catálogo de entrada e encaminhamento inteligente por serviço e orçamento.',
+    result:
+      'Resposta imediata 24h a novos leads e economia diária de tempo no atendimento comercial.',
+    priceOrValue: 'A partir de 15.000 Kz',
+    imageUrl: '/src/assets/images/service_automation_thumb_1796586511376.jpg',
+    imageAlt: 'Representação visual de fluxo automatizado e ligações digitais',
+    isDemo: true,
+  },
+  {
+    id: 'demo-gaming-luxora',
+    category: 'Branding & Gaming',
+    title: 'Direção Criativa & Banners LUXORA GAMING',
+    whatWasDone:
+      'Construção de identidade visual gaming em contraste escuro e ouro discreto, capas promocionais e linguagem comunitária.',
+    result:
+      'Marca distinta do visual estridente comum, pronta para torneios, redes sociais e comunidade.',
+    priceOrValue: 'A partir de 28.000 Kz',
+    imageUrl: '/src/assets/images/luxora_gaming_cover_1796473724793.jpg',
+    imageAlt: 'Direção visual escura e minimalista para o universo LUXORA GAMING',
+    isDemo: true,
+  },
+  {
+    id: 'demo-packaging-avelius',
+    category: 'Identidade Visual',
+    title: 'Packaging & Lookbook Editorial Avelius',
+    whatWasDone:
+      'Desenvolvimento de identidade aplicada a embalagens mate, direção fotográfica e catálogo editorial para lançamento.',
+    result:
+      'Perceção de valor elevada desde o primeiro contacto visual com o produto.',
+    priceOrValue: 'A partir de 45.000 Kz',
+    imageUrl: '/src/assets/images/portfolio_campaign_visual_1796586512107.jpg',
+    imageAlt: 'Embalagens minimalistas pretas e lookbook editorial em pedra escura',
+    isDemo: true,
+  },
+  {
+    id: 'demo-produto-didygram',
+    category: 'Criação de Sites',
+    title: 'Experiência Mobile & Interface DIDYGRAM',
+    whatWasDone:
+      'Prototipagem de interface mobile estilo Liquid Glass com foco em leitura limpa, velocidade e fluidez tátil.',
+    result:
+      'Interface intuitiva orientada ao utilizador de telemóvel com estética moderna e memorável.',
+    priceOrValue: 'A partir de 30.000 Kz',
+    imageUrl: '/src/assets/images/didygram_cover_1796474567711.jpg',
+    imageAlt: 'Dispositivo móvel em vidro escuro destacando interface minimalista DIDYGRAM',
+    isDemo: true,
+  },
+  {
+    id: 'demo-comunidade-orlando-rp',
+    category: 'Redes Sociais',
+    title: 'Narrativa Visual & Comunidade ORLANDO RP',
+    whatWasDone:
+      'Direção atmosférica para banners de divulgação, peças de anúncio e guia visual para comunidade urbana interativa.',
+    result:
+      'Forte identidade comunitária que atrai membros alinhados à qualidade narrativa do projeto.',
+    priceOrValue: 'A partir de 15.000 Kz',
+    imageUrl: '/src/assets/images/orlando_rp_cover_1796473727524.jpg',
+    imageAlt: 'Cenário urbano atmosférico da marca comunitária ORLANDO RP',
+    isDemo: true,
+  },
+];
+
+export const PARTNERSHIPS_CONTENT = {
+  kicker: 'Colaborações & Marcas',
+  title: 'Parcerias & Patrocínios',
+  description:
+    'Estou aberto a parcerias estratégicas, projetos conjuntos e patrocínios com marcas, agências, criadores de conteúdo e empresas de tecnologia que querem crescer com design, sites, redes sociais e automação.',
+  highlights: [
+    'Parcerias de co-produção',
+    'Patrocínio de marcas/projetos',
+    'Indicações comissionadas',
+  ],
+  ctaLabel: 'Propor Parceria ou Patrocínio',
+  bannerImageUrl: '/src/assets/images/partnerships_banner_visual_1796586511867.jpg',
+  bannerImageAlt:
+    'Ambiente de estúdio criativo moderno para reuniões de parcerias estratégicas e patrocínios',
+} as const;
 
 export function getDefaultPortfolioState(): PortfolioContentState {
   return {

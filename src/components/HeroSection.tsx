@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Compass,
+  CreditCard,
   FolderKanban,
   Instagram,
   Mail,
@@ -11,15 +11,14 @@ import {
 import { WhatsAppIcon } from './WhatsAppIcon';
 import type {
   ContactInfoConfig,
-  CustomContentItem,
   PageId,
   SiteIdentityConfig,
 } from '../data/portfolioData';
 import {
   buildMailtoUrl,
   buildWhatsAppUrl,
+  resolveEffectiveWhatsAppNumber,
   sanitizeExternalLinkUrl,
-  sanitizeMediaUrl,
 } from '../utils/portfolioLogic';
 import {
   handleGlassPointerLeave,
@@ -31,9 +30,15 @@ interface HeroSectionProps {
   contact: ContactInfoConfig;
   projectsCount: number;
   publicationsCount: number;
-  customItems: CustomContentItem[];
   portraitUrl: string | null;
   onNavigate: (page: PageId) => void;
+  onScrollToPlans: () => void;
+  onScrollToSection?: (
+    sectionId:
+      | 'servicos-planos'
+      | 'estudos-de-caso'
+      | 'parcerias-patrocinios'
+  ) => void;
 }
 
 export function HeroSection({
@@ -41,14 +46,18 @@ export function HeroSection({
   contact,
   projectsCount,
   publicationsCount,
-  customItems,
   portraitUrl,
   onNavigate,
+  onScrollToPlans,
+  onScrollToSection,
 }: HeroSectionProps) {
   const [parallaxOffset, setParallaxOffset] = useState(0);
 
+  const effectiveWhatsApp = resolveEffectiveWhatsAppNumber(
+    contact.whatsappNumber
+  );
   const whatsappUrl = buildWhatsAppUrl(
-    contact.whatsappNumber,
+    effectiveWhatsApp,
     contact.whatsappDefaultMessage
   );
   const instagramUrl = sanitizeExternalLinkUrl(contact.instagramUrl);
@@ -97,9 +106,13 @@ export function HeroSection({
           {/* Coluna esquerda: Tipografia monumental + Liquid Glass CTAs */}
           <div className="animate-page-fade flex flex-col justify-between lg:col-span-7">
             <div>
-              <p className="text-xs font-medium tracking-[0.24em] text-[#C8A45D]">
+              <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
+                <span>{identity.name}</span>
+                <span className="mx-2 text-white/25" aria-hidden="true">
+                  ·
+                </span>
                 <span>{identity.descriptor}</span>
-                <span className="mx-2.5 text-white/25" aria-hidden="true">
+                <span className="mx-2 text-white/25" aria-hidden="true">
                   ·
                 </span>
                 <span className="text-[#A1A1AA]">{identity.location}</span>
@@ -107,35 +120,23 @@ export function HeroSection({
 
               <h1
                 id="hero-nome"
-                className="mt-5 font-serif text-5xl font-semibold leading-none tracking-tight text-[#F5F5F5] sm:text-6xl lg:text-[5rem]"
+                className="mt-5 font-serif text-4xl font-semibold leading-[1.12] tracking-tight text-[#F5F5F5] sm:text-5xl lg:text-[3.35rem]"
               >
-                {identity.name}
+                {identity.headline}
               </h1>
 
-              <p className="mt-5 font-serif text-2xl font-medium leading-snug text-[#F5F5F5]/95 sm:text-3xl lg:text-[2.25rem]">
-                “{identity.headline}”
-              </p>
-
-              <p className="mt-6 max-w-[58ch] text-base leading-relaxed text-[#A1A1AA] sm:text-[17px]">
+              <p className="mt-6 max-w-[56ch] text-base leading-relaxed text-[#A1A1AA] sm:text-[17px]">
                 {identity.subheadline}
               </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => onNavigate('projetos')}
-                  className="liquid-glass-button inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap shrink-0"
+                  onClick={onScrollToPlans}
+                  className="liquid-glass-button inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border-[#C8A45D]/60 px-6 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap shrink-0"
                 >
-                  <span>Explorar projetos</span>
-                  <ArrowRight className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('perfil')}
-                  className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-white/14 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#F5F5F5] active:scale-[0.98] whitespace-nowrap shrink-0"
-                >
-                  Conhecer-me
+                  <CreditCard className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                  <span>Ver planos a partir de 15.000 Kz</span>
                 </button>
 
                 {whatsappUrl && (
@@ -146,9 +147,18 @@ export function HeroSection({
                     className="liquid-glass-button inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border-[#25D366]/35 px-5 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#25D366]/70 active:scale-[0.98] whitespace-nowrap shrink-0"
                   >
                     <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
-                    <span>Falar no WhatsApp</span>
+                    <span>Solicitar orçamento</span>
                   </a>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('projetos')}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-white/14 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#F5F5F5] active:scale-[0.98] whitespace-nowrap shrink-0"
+                >
+                  <span>Explorar projetos</span>
+                  <ArrowRight className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                </button>
 
                 {instagramUrl && (
                   <a
@@ -156,7 +166,7 @@ export function HeroSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Visitar Instagram ${contact.instagramHandle}`}
-                    className="liquid-glass-button inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border-[#E1306C]/30 px-5 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E1306C]/65 active:scale-[0.98] whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#E1306C]/55 hover:text-[#F5F5F5] whitespace-nowrap shrink-0"
                   >
                     <Instagram className="h-4 w-4 text-[#F472B6]" aria-hidden="true" />
                     <span>Instagram</span>
@@ -176,13 +186,60 @@ export function HeroSection({
               </div>
             </div>
 
-            {/* Indicação de gesto e acesso rápido editorial */}
-            <div className="mt-12 border-t border-white/10 pt-6">
+            {/* Atalhos rápidos internos para Serviços, Projetos, Parcerias e Contacto */}
+            <div className="mt-12 border-t border-white/10 pt-5">
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8A8A93]">
                 <span>{identity.brand}</span>
-                <span className="text-[#C8A45D]/90">
-                  Deslize horizontalmente ou navegue pelas abas para explorar
-                </span>
+                <nav
+                  aria-label="Atalhos rápidos da página"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2"
+                >
+                  <button
+                    type="button"
+                    onClick={onScrollToPlans}
+                    className="text-[#C8A45D] transition-colors hover:text-[#F5F5F5] whitespace-nowrap"
+                  >
+                    Serviços
+                  </button>
+                  <span className="text-white/20" aria-hidden="true">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onScrollToSection
+                        ? onScrollToSection('estudos-de-caso')
+                        : onNavigate('projetos')
+                    }
+                    className="text-[#D4D4D8] transition-colors hover:text-[#C8A45D] whitespace-nowrap"
+                  >
+                    Projetos
+                  </button>
+                  <span className="text-white/20" aria-hidden="true">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onScrollToSection
+                        ? onScrollToSection('parcerias-patrocinios')
+                        : onNavigate('contactos')
+                    }
+                    className="text-[#D4D4D8] transition-colors hover:text-[#C8A45D] whitespace-nowrap"
+                  >
+                    Parcerias
+                  </button>
+                  <span className="text-white/20" aria-hidden="true">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('contactos')}
+                    className="text-[#D4D4D8] transition-colors hover:text-[#C8A45D] whitespace-nowrap"
+                  >
+                    Contacto
+                  </button>
+                </nav>
               </div>
             </div>
           </div>
@@ -375,85 +432,6 @@ export function HeroSection({
           </button>
         </div>
 
-        {/* Secção dinâmica gerida pelo Painel Admin (exibida quando existem itens personalizados) */}
-        {customItems.length > 0 && (
-          <div className="mt-16 border-t border-white/10 pt-12">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
-                  Destaques &amp; Novidades
-                </p>
-                <h2 className="mt-2 font-serif text-3xl font-semibold text-[#F5F5F5]">
-                  Secções e itens personalizados
-                </h2>
-              </div>
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {customItems.map((item) => {
-                const safeImg = sanitizeMediaUrl(item.imageUrl);
-                const safeCta = sanitizeExternalLinkUrl(item.ctaUrl);
-                return (
-                  <article
-                    key={item.id}
-                    onPointerMove={handleGlassPointerMove}
-                    onPointerLeave={handleGlassPointerLeave}
-                    className="liquid-glass-card flex flex-col justify-between overflow-hidden rounded-3xl"
-                  >
-                    {safeImg && (
-                      <div className="aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#0C0C0C]">
-                        <img
-                          src={safeImg}
-                          alt={item.imageAlt || item.title}
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <div className="flex flex-1 flex-col justify-between p-6">
-                      <div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-[11px] font-medium tracking-[0.14em] text-[#C8A45D]">
-                            {item.sectionLabel || 'Destaque'}
-                          </span>
-                          {item.priceOrValue && (
-                            <span className="rounded-full border border-[#C8A45D]/40 bg-[#C8A45D]/10 px-3 py-0.5 text-xs font-medium text-[#E5C67D]">
-                              {item.priceOrValue}
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="mt-3 font-serif text-2xl font-semibold text-[#F5F5F5]">
-                          {item.title}
-                        </h3>
-                        <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
-                          {item.description}
-                        </p>
-                      </div>
-
-                      {safeCta && (
-                        <div className="mt-5 border-t border-white/10 pt-4">
-                          <a
-                            href={safeCta}
-                            target={safeCta.startsWith('http') ? '_blank' : undefined}
-                            rel={
-                              safeCta.startsWith('http')
-                                ? 'noopener noreferrer'
-                                : undefined
-                            }
-                            className="liquid-glass-button inline-flex min-h-[40px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
-                          >
-                            <span>{item.ctaLabel || 'Saber mais'}</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

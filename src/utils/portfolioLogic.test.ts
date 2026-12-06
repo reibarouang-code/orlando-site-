@@ -166,8 +166,14 @@ test('validateContactForm and validatePortraitFile enforce validation rules', ()
 
 import {
   CONTACT_INFO,
+  DEMO_CASE_STUDIES,
+  FALLBACK_WHATSAPP_NUMBER,
+  PARTNERSHIPS_CONTENT,
+  PAYPAY_DETAILS,
   PROJECTS as BASE_PROJECTS,
   PUBLICATIONS as BASE_PUBLICATIONS,
+  SERVICE_PLANS,
+  SITE_IDENTITY,
 } from '../data/portfolioData';
 import {
   deleteCustomItemById,
@@ -182,7 +188,20 @@ import {
   upsertProject,
   upsertPublication,
 } from './contentStore';
-import { sanitizeExternalLinkUrl, sanitizeMediaUrl } from './portfolioLogic';
+import {
+  buildCaseStudyWhatsAppUrl,
+  buildPartnershipWhatsAppUrl,
+  buildPayPayProofWhatsAppUrl,
+  buildPayPayQuestionWhatsAppUrl,
+  buildVisualPortfolioGallery,
+  filterCaseStudiesByCategory,
+  getCaseStudyCategories,
+  mapSiteItemsToCaseStudies,
+  parseCaseStudySummary,
+  resolveEffectiveWhatsAppNumber,
+  sanitizeExternalLinkUrl,
+  sanitizeMediaUrl,
+} from './portfolioLogic';
 
 test('confirmed CONTACT_INFO generates exact WhatsApp and Email action URLs', () => {
   assert.equal(
@@ -300,4 +319,115 @@ test('admin route detection and Supabase row mappers normalize data safely', () 
   assert.equal(merged.contact.professionalEmail, 'cloud@orlando.ao');
   assert.equal(merged.contact.instagramUrl, CONTACT_INFO.instagramUrl);
 });
+
+test('hero conversion copy, service plans catalog with visuals, PayPay details, and partnerships are complete', () => {
+  assert.equal(
+    SITE_IDENTITY.headline,
+    'Design, Sites, Redes Sociais e Automação para Marcas que Querem Vender Mais.'
+  );
+  assert.equal(
+    SITE_IDENTITY.subheadline,
+    'Soluções digitais com estética premium, planos claros a partir de 15.000 Kz e execução focada em resultado real.'
+  );
+
+  assert.equal(SERVICE_PLANS.length, 4);
+  for (const service of SERVICE_PLANS) {
+    assert.ok(service.imageUrl.startsWith('/src/assets/images/'));
+    assert.ok(service.imageAlt.length > 5);
+    assert.equal(service.plans.length, 4);
+    assert.deepEqual(
+      service.plans.map((p) => p.name),
+      ['Básico', 'Médio', 'Premium', 'Plus']
+    );
+    assert.equal(service.plans[0].priceLabel, '15.000 Kz');
+  }
+
+  assert.equal(PAYPAY_DETAILS.methodName, 'PayPay');
+  assert.equal(PAYPAY_DETAILS.entity, '10116');
+  assert.equal(PAYPAY_DETAILS.reference, '933239701');
+  assert.equal(PARTNERSHIPS_CONTENT.title, 'Parcerias & Patrocínios');
+  assert.equal(PARTNERSHIPS_CONTENT.ctaLabel, 'Propor Parceria ou Patrocínio');
+  assert.equal(PARTNERSHIPS_CONTENT.highlights.length, 3);
+  assert.ok(PARTNERSHIPS_CONTENT.bannerImageUrl.startsWith('/src/assets/images/'));
+});
+
+test('resolveEffectiveWhatsAppNumber and conversion WhatsApp URL builders use dynamic number or fallback', () => {
+  assert.equal(resolveEffectiveWhatsAppNumber(null), FALLBACK_WHATSAPP_NUMBER);
+  assert.equal(resolveEffectiveWhatsAppNumber('  '), FALLBACK_WHATSAPP_NUMBER);
+  assert.equal(resolveEffectiveWhatsAppNumber('+244 912 345 678'), '+244 912 345 678');
+
+  const caseUrl = buildCaseStudyWhatsAppUrl('+244 912 345 678', 'Marca Aurora', 'Identidade Visual');
+  assert.ok(caseUrl.startsWith('https://wa.me/244912345678?text='));
+  assert.ok(decodeURIComponent(caseUrl).includes('Marca Aurora'));
+  assert.ok(decodeURIComponent(caseUrl).includes('Identidade Visual'));
+
+  const proofUrl = buildPayPayProofWhatsAppUrl(null, 'Criação de Sites', 'Premium', '55.000 Kz');
+  assert.ok(proofUrl.startsWith('https://wa.me/244933239701?text='));
+  const decodedProof = decodeURIComponent(proofUrl);
+  assert.ok(decodedProof.includes('Criação de Sites'));
+  assert.ok(decodedProof.includes('Premium'));
+  assert.ok(decodedProof.includes('55.000 Kz'));
+  assert.ok(decodedProof.includes('10116'));
+  assert.ok(decodedProof.includes('933239701'));
+
+  const questionUrl = buildPayPayQuestionWhatsAppUrl(
+    null,
+    'Identidade Visual & Branding',
+    'Básico',
+    '15.000 Kz'
+  );
+  assert.ok(decodeURIComponent(questionUrl).includes('PayPay'));
+
+  const partnerUrl = buildPartnershipWhatsAppUrl('+244 933 239 701');
+  assert.ok(decodeURIComponent(partnerUrl).includes('parceria'));
+});
+
+test('parseCaseStudySummary, mapSiteItemsToCaseStudies, and buildVisualPortfolioGallery handle 8-project gallery and filters', () => {
+  const demoList = mapSiteItemsToCaseStudies([]);
+  assert.equal(demoList.length, 8);
+  assert.deepEqual(demoList, DEMO_CASE_STUDIES);
+
+  const cats = getCaseStudyCategories(demoList);
+  assert.equal(cats[0], 'Todos');
+  assert.ok(cats.includes('Identidade Visual'));
+  assert.ok(cats.includes('Branding & Gaming'));
+  assert.equal(filterCaseStudiesByCategory(demoList, 'Automação').length, 1);
+
+  const piped = parseCaseStudySummary(
+    'O que foi feito: Novo sistema visual | Resultado: +40% em pedidos qualificados'
+  );
+  assert.equal(piped.whatWasDone, 'Novo sistema visual');
+  assert.equal(piped.result, '+40% em pedidos qualificados');
+
+  const inline = parseCaseStudySummary(
+    'Landing page rápida para telemóvel. Resultado: Mais orçamentos no WhatsApp.'
+  );
+  assert.equal(inline.whatWasDone, 'Landing page rápida para telemóvel');
+  assert.equal(inline.result, 'Mais orçamentos no WhatsApp.');
+
+  const customItem = {
+    id: 'item-1',
+    title: 'Site Clínica Vida',
+    sectionLabel: 'Criação de Sites',
+    description: 'O que foi feito: Site institucional responsivo | Resultado: Agendamentos diretos',
+    priceOrValue: '55.000 Kz',
+    imageUrl: 'javascript:bad()',
+    imageAlt: 'Clínica Vida',
+    ctaLabel: 'Ver',
+    ctaUrl: null,
+  };
+  const mapped = mapSiteItemsToCaseStudies([customItem]);
+  assert.equal(mapped.length, 1);
+  assert.equal(mapped[0].isDemo, false);
+  assert.equal(mapped[0].imageUrl, null);
+  assert.equal(mapped[0].result, 'Agendamentos diretos');
+
+  const combinedGallery = buildVisualPortfolioGallery([customItem], 8);
+  assert.equal(combinedGallery.length, 8);
+  assert.equal(combinedGallery[0].id, 'item-1');
+  assert.equal(combinedGallery[0].isDemo, false);
+  assert.equal(combinedGallery[1].isDemo, true);
+});
+
+
 

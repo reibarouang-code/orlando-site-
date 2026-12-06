@@ -12,6 +12,12 @@ interface FooterProps {
   identity: SiteIdentityConfig;
   contact: ContactInfoConfig;
   onNavigate: (page: PageId) => void;
+  onScrollToSection?: (
+    sectionId:
+      | 'servicos-planos'
+      | 'estudos-de-caso'
+      | 'parcerias-patrocinios'
+  ) => void;
   onOpenAdmin: () => void;
 }
 
@@ -19,6 +25,7 @@ export function Footer({
   identity,
   contact,
   onNavigate,
+  onScrollToSection,
   onOpenAdmin,
 }: FooterProps) {
   const whatsappUrl = buildWhatsAppUrl(
@@ -58,6 +65,24 @@ export function Footer({
                   {dest.shortLabel}
                 </button>
               ))}
+              {onScrollToSection && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onScrollToSection('servicos-planos')}
+                    className="text-[#C8A45D] transition-colors hover:text-[#F5F5F5]"
+                  >
+                    Serviços
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onScrollToSection('parcerias-patrocinios')}
+                    className="text-[#C8A45D] transition-colors hover:text-[#F5F5F5]"
+                  >
+                    Parcerias
+                  </button>
+                </>
+              )}
             </nav>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-[#D4D4D8]">

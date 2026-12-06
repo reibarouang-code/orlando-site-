@@ -28,6 +28,9 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { LibrarySection } from './components/LibrarySection';
 import { SkillsSection } from './components/SkillsSection';
 import { ContactSection } from './components/ContactSection';
+import { CaseStudiesSection } from './components/CaseStudiesSection';
+import { ServicesPlansSection } from './components/ServicesPlansSection';
+import { PartnershipsSection } from './components/PartnershipsSection';
 import { Footer } from './components/Footer';
 import { AdminPanel } from './components/AdminPanel';
 import { WhatsAppFloatingButton } from './components/WhatsAppFloatingButton';
@@ -138,6 +141,28 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [activePage]
+  );
+
+  const scrollToHomeSection = useCallback(
+    (
+      sectionId:
+        | 'servicos-planos'
+        | 'estudos-de-caso'
+        | 'parcerias-patrocinios'
+    ) => {
+      const scrollTarget = () => {
+        document
+          .getElementById(sectionId)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      if (activePage !== 'casa') {
+        navigateToPage('casa');
+        window.setTimeout(scrollTarget, 140);
+      } else {
+        scrollTarget();
+      }
+    },
+    [activePage, navigateToPage]
   );
 
   // Sincronização de rota (/admin e hash) + atalhos de teclado no desktop
@@ -374,15 +399,28 @@ export default function App() {
       >
         <div key={activePage} className={animationClass}>
           {activePage === 'casa' && (
-            <HeroSection
-              identity={content.identity}
-              contact={content.contact}
-              projectsCount={content.projects.length}
-              publicationsCount={content.publications.length}
-              customItems={content.customItems}
-              portraitUrl={portraitUrl}
-              onNavigate={navigateToPage}
-            />
+            <>
+              <HeroSection
+                identity={content.identity}
+                contact={content.contact}
+                projectsCount={content.projects.length}
+                publicationsCount={content.publications.length}
+                portraitUrl={portraitUrl}
+                onNavigate={navigateToPage}
+                onScrollToPlans={() => scrollToHomeSection('servicos-planos')}
+                onScrollToSection={scrollToHomeSection}
+              />
+              <CaseStudiesSection
+                customItems={content.customItems}
+                whatsappNumber={content.contact.whatsappNumber}
+              />
+              <ServicesPlansSection
+                whatsappNumber={content.contact.whatsappNumber}
+              />
+              <PartnershipsSection
+                whatsappNumber={content.contact.whatsappNumber}
+              />
+            </>
           )}
           {activePage === 'perfil' && (
             <ProfileSection
@@ -400,6 +438,7 @@ export default function App() {
             <ProjectsSection
               projects={content.projects}
               customItems={content.customItems}
+              whatsappNumber={content.contact.whatsappNumber}
               onNavigate={navigateToPage}
             />
           )}
@@ -480,6 +519,7 @@ export default function App() {
         identity={content.identity}
         contact={content.contact}
         onNavigate={navigateToPage}
+        onScrollToSection={scrollToHomeSection}
         onOpenAdmin={openAdmin}
       />
       <WhatsAppFloatingButton contact={content.contact} />

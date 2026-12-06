@@ -1,12 +1,17 @@
-import type {
-  PageId,
-  ProjectCategory,
-  ProjectItem,
-  PublicationCategory,
-  PublicationItem,
-  SkillCategory,
-  SkillDomain,
-  SocialChannelConfig,
+import {
+  DEMO_CASE_STUDIES,
+  FALLBACK_WHATSAPP_NUMBER,
+  PAYPAY_DETAILS,
+  type CaseStudyItem,
+  type CustomContentItem,
+  type PageId,
+  type ProjectCategory,
+  type ProjectItem,
+  type PublicationCategory,
+  type PublicationItem,
+  type SkillCategory,
+  type SkillDomain,
+  type SocialChannelConfig,
 } from '../data/portfolioData';
 
 export interface ContactFormValues {
@@ -328,3 +333,180 @@ export function validatePortraitFile(file: {
 
   return { valid: true };
 }
+
+/* ============================================================================
+ * HELPERS DE CONVERSÃO, ESTUDOS DE CASO, PAYPAY & PARCERIAS
+ * ============================================================================ */
+
+export function resolveEffectiveWhatsAppNumber(
+  phoneNumber: string | null | undefined
+): string {
+  const cleaned = phoneNumber?.trim() ?? '';
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.length >= 7) {
+    return cleaned;
+  }
+  return FALLBACK_WHATSAPP_NUMBER;
+}
+
+export function buildCaseStudyWhatsAppUrl(
+  phoneNumber: string | null | undefined,
+  projectTitle: string,
+  category?: string
+): string {
+  const target = resolveEffectiveWhatsAppNumber(phoneNumber);
+  const categorySegment = category?.trim() ? ` (${category.trim()})` : '';
+  const message = `Olá Orlando! Vi o projeto "${projectTitle.trim()}"${categorySegment} no teu portfólio e quero algo parecido para a minha marca.`;
+  return buildWhatsAppUrl(target, message) ?? 'https://wa.me/244933239701';
+}
+
+export function buildPayPayProofWhatsAppUrl(
+  phoneNumber: string | null | undefined,
+  serviceTitle: string,
+  planName: string,
+  priceLabel: string
+): string {
+  const target = resolveEffectiveWhatsAppNumber(phoneNumber);
+  const message = `Olá Orlando! Efetuei o pagamento via ${PAYPAY_DETAILS.methodName} para aderir ao serviço *${serviceTitle}* (Plano *${planName}* — *${priceLabel}*). Dados: Entidade ${PAYPAY_DETAILS.entity} | Referência ${PAYPAY_DETAILS.reference}. Segue o comprovativo!`;
+  return buildWhatsAppUrl(target, message) ?? 'https://wa.me/244933239701';
+}
+
+export function buildPayPayQuestionWhatsAppUrl(
+  phoneNumber: string | null | undefined,
+  serviceTitle: string,
+  planName: string,
+  priceLabel: string
+): string {
+  const target = resolveEffectiveWhatsAppNumber(phoneNumber);
+  const message = `Olá Orlando! Tenho interesse no serviço *${serviceTitle}* (Plano *${planName}* — *${priceLabel}*) e gostaria de tirar uma dúvida antes de pagar no ${PAYPAY_DETAILS.methodName}.`;
+  return buildWhatsAppUrl(target, message) ?? 'https://wa.me/244933239701';
+}
+
+export function buildPartnershipWhatsAppUrl(
+  phoneNumber: string | null | undefined
+): string {
+  const target = resolveEffectiveWhatsAppNumber(phoneNumber);
+  const message =
+    'Olá Orlando! Gostaria de propor uma parceria estratégica, co-produção ou patrocínio com o teu trabalho.';
+  return buildWhatsAppUrl(target, message) ?? 'https://wa.me/244933239701';
+}
+
+export function parseCaseStudySummary(description: string): {
+  whatWasDone: string;
+  result: string | null;
+} {
+  const clean = description.trim();
+  if (!clean) {
+    return {
+      whatWasDone: 'Projeto digital executado com foco em clareza e conversão.',
+      result: null,
+    };
+  }
+
+  const pipeMatch = clean.split(/\s*\|\s*(?=Resultado\s*:)/i);
+  if (pipeMatch.length >= 2) {
+    const what = pipeMatch[0]
+      .replace(/^O que foi feito\s*:\s*/i, '')
+      .trim();
+    const res = pipeMatch
+      .slice(1)
+      .join(' | ')
+      .replace(/^Resultado\s*:\s*/i, '')
+      .trim();
+    return {
+      whatWasDone: what || clean,
+      result: res || null,
+    };
+  }
+
+  const inlineResultIdx = clean.search(/\bResultado\s*:/i);
+  if (inlineResultIdx > 0) {
+    const what = clean
+      .slice(0, inlineResultIdx)
+      .replace(/^O que foi feito\s*:\s*/i, '')
+      .replace(/[|.\s]+$/, '')
+      .trim();
+    const res = clean
+      .slice(inlineResultIdx)
+      .replace(/^Resultado\s*:\s*/i, '')
+      .trim();
+    return {
+      whatWasDone: what || clean,
+      result: res || null,
+    };
+  }
+
+  return {
+    whatWasDone: clean.replace(/^O que foi feito\s*:\s*/i, '').trim(),
+    result: null,
+  };
+}
+
+export function mapSiteItemsToCaseStudies(
+  items: CustomContentItem[]
+): CaseStudyItem[] {
+  if (!items || items.length === 0) {
+    return DEMO_CASE_STUDIES;
+  }
+
+  return items.map((item) => {
+    const parsed = parseCaseStudySummary(item.description);
+    return {
+      id: item.id,
+      category: item.sectionLabel || 'Projeto',
+      title: item.title,
+      whatWasDone: parsed.whatWasDone,
+      result:
+        parsed.result ??
+        'Experiência digital estruturada para elevar autoridade e gerar pedidos de orçamento.',
+      priceOrValue: item.priceOrValue,
+      imageUrl: sanitizeMediaUrl(item.imageUrl),
+      imageAlt: item.imageAlt || item.title,
+      isDemo: false,
+    };
+  });
+}
+
+export function buildVisualPortfolioGallery(
+  customItems: CustomContentItem[],
+  minimumCount = 8
+): CaseStudyItem[] {
+  if (!customItems || customItems.length === 0) {
+    return DEMO_CASE_STUDIES;
+  }
+
+  const cloudCases = mapSiteItemsToCaseStudies(customItems);
+  if (cloudCases.length >= minimumCount) {
+    return cloudCases;
+  }
+
+  const existingTitles = new Set(
+    cloudCases.map((item) => item.title.trim().toLowerCase())
+  );
+  const complementary = DEMO_CASE_STUDIES.filter(
+    (demo) => !existingTitles.has(demo.title.trim().toLowerCase())
+  ).slice(0, Math.max(0, minimumCount - cloudCases.length));
+
+  return [...cloudCases, ...complementary];
+}
+
+export function getCaseStudyCategories(items: CaseStudyItem[]): string[] {
+  const seen = new Set<string>(['Todos']);
+  for (const item of items) {
+    if (item.category.trim()) {
+      seen.add(item.category.trim());
+    }
+  }
+  return Array.from(seen);
+}
+
+export function filterCaseStudiesByCategory(
+  items: CaseStudyItem[],
+  category: string
+): CaseStudyItem[] {
+  if (category === 'Todos') {
+    return items;
+  }
+  return items.filter((item) => item.category === category);
+}
+
