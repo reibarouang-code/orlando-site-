@@ -174,10 +174,13 @@ import {
   deleteProjectById,
   deletePublicationById,
   isAdminRoute,
+  mapCustomItemToSiteItemPayload,
+  mapSiteItemRowToCustomItem,
+  mapSiteSettingsRowToPartialState,
+  mergeRemotePortfolioData,
   upsertCustomItem,
   upsertProject,
   upsertPublication,
-  verifyAdminCredentials,
 } from './contentStore';
 import { sanitizeExternalLinkUrl, sanitizeMediaUrl } from './portfolioLogic';
 
@@ -257,14 +260,44 @@ test('CRUD helpers add, edit, and delete projects, publications, and custom item
   assert.equal(deleteCustomItemById(customAdded, 'custom-1').length, 0);
 });
 
-test('admin credentials and route detection verify expected values', () => {
-  assert.equal(verifyAdminCredentials('umbelina', 'umbelina'), true);
-  assert.equal(verifyAdminCredentials('  UMBELINA ', 'umbelina'), true);
-  assert.equal(verifyAdminCredentials('umbelina', 'errada'), false);
-  assert.equal(verifyAdminCredentials('admin', 'umbelina'), false);
+test('admin route detection and Supabase row mappers normalize data safely', () => {
   assert.equal(isAdminRoute('/admin', ''), true);
   assert.equal(isAdminRoute('/admin/', ''), true);
   assert.equal(isAdminRoute('/', '#admin'), true);
   assert.equal(isAdminRoute('/projetos', ''), false);
+
+  const mappedItem = mapSiteItemRowToCustomItem({
+    id: 'uuid-123',
+    title: '  Consultoria Criativa  ',
+    section_label: 'Serviços',
+    description: 'Sessão estratégica',
+    price_or_value: '75.000 Kz',
+    image_url: 'https://example.com/cover.jpg',
+    cta_label: 'Falar no WhatsApp',
+    cta_url: 'javascript:alert(1)',
+  });
+  assert.ok(mappedItem);
+  assert.equal(mappedItem.id, 'uuid-123');
+  assert.equal(mappedItem.title, 'Consultoria Criativa');
+  assert.equal(mappedItem.imageUrl, 'https://example.com/cover.jpg');
+  assert.equal(mappedItem.ctaUrl, null);
+
+  const payload = mapCustomItemToSiteItemPayload(mappedItem);
+  assert.equal(payload.title, 'Consultoria Criativa');
+  assert.equal(payload.price_or_value, '75.000 Kz');
+
+  const partial = mapSiteSettingsRowToPartialState({
+    id: 1,
+    whatsapp_number: '+244 900 111 222',
+    whatsapp_default_message: 'Olá da nuvem!',
+    professional_email: 'cloud@orlando.ao',
+    instagram_url: 'javascript:bad()',
+  });
+  const merged = mergeRemotePortfolioData([mappedItem], partial);
+  assert.equal(merged.customItems.length, 1);
+  assert.equal(merged.contact.whatsappNumber, '+244 900 111 222');
+  assert.equal(merged.contact.whatsappDefaultMessage, 'Olá da nuvem!');
+  assert.equal(merged.contact.professionalEmail, 'cloud@orlando.ao');
+  assert.equal(merged.contact.instagramUrl, CONTACT_INFO.instagramUrl);
 });
 

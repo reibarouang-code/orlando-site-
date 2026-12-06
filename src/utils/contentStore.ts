@@ -5,33 +5,40 @@ import {
   type ProjectItem,
   type PublicationItem,
   type SkillDomain,
+  type SocialChannelConfig,
 } from '../data/portfolioData';
+import {
+  isSupabaseConfigured,
+  supabase,
+  type Json,
+  type SiteItemInsert,
+  type SiteSettingsInsert,
+} from '../lib/supabaseClient';
 import {
   sanitizeExternalLinkUrl,
   sanitizeMediaUrl,
 } from './portfolioLogic';
 
-export const PORTFOLIO_STORAGE_KEY = 'orlando_portfolio_content_v1';
-export const ADMIN_SESSION_STORAGE_KEY = 'orlando_admin_session_v1';
-const ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 dias
-
-export interface AdminSession {
-  username: string;
-  authenticatedAt: number;
-  expiresAt: number;
+export interface SupabaseFetchResult {
+  state: PortfolioContentState;
+  fromCloud: boolean;
+  error: string | null;
 }
 
-/**
- * Contrato de persistência desacoplado para permitir futura troca
- * transparente por Supabase ou Firebase sem alterar componentes de UI.
- */
-export interface PortfolioStorageAdapter {
-  loadSync(): PortfolioContentState;
-  saveSync(state: PortfolioContentState): void;
-  resetSync(): PortfolioContentState;
+export interface SupabaseMutationResult<T> {
+  data: T | null;
+  error: string | null;
 }
 
-function normalizeState(raw: Partial<PortfolioContentState> | null): PortfolioContentState {
+function asNonEmptyString(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normalizeState(
+  raw: Partial<PortfolioContentState> | null
+): PortfolioContentState {
   const defaults = getDefaultPortfolioState();
   if (!raw || typeof raw !== 'object') {
     return defaults;
@@ -53,15 +60,26 @@ function normalizeState(raw: Partial<PortfolioContentState> | null): PortfolioCo
     contact: {
       ...defaults.contact,
       ...(raw.contact ?? {}),
+      whatsappNumber:
+        raw.contact && 'whatsappNumber' in raw.contact
+          ? asNonEmptyString(raw.contact.whatsappNumber)
+          : defaults.contact.whatsappNumber,
       whatsappDefaultMessage:
-        !raw.contact?.whatsappDefaultMessage ||
-        raw.contact.whatsappDefaultMessage ===
-          'Olá Orlando, entro em contacto através do seu portfólio digital.'
-          ? defaults.contact.whatsappDefaultMessage
-          : raw.contact.whatsappDefaultMessage,
+        asNonEmptyString(raw.contact?.whatsappDefaultMessage) ??
+        defaults.contact.whatsappDefaultMessage,
+      professionalEmail:
+        raw.contact && 'professionalEmail' in raw.contact
+          ? asNonEmptyString(raw.contact.professionalEmail)
+          : defaults.contact.professionalEmail,
+      instagramHandle:
+        asNonEmptyString(raw.contact?.instagramHandle) ??
+        defaults.contact.instagramHandle,
       instagramUrl:
         sanitizeExternalLinkUrl(raw.contact?.instagramUrl) ??
         defaults.contact.instagramUrl,
+      locationLabel:
+        asNonEmptyString(raw.contact?.locationLabel) ??
+        defaults.contact.locationLabel,
     },
     projects: Array.isArray(raw.projects)
       ? raw.projects.map((project, idx) => ({
@@ -114,50 +132,429 @@ function normalizeState(raw: Partial<PortfolioContentState> | null): PortfolioCo
   };
 }
 
-export class LocalStoragePortfolioAdapter implements PortfolioStorageAdapter {
-  private readonly storageKey: string;
+/* ============================================================================
+ * MAPEADORES PUROS SUPABASE <-> ESTADO DA APLICAÇÃO
+ * ============================================================================ */
 
-  constructor(storageKey = PORTFOLIO_STORAGE_KEY) {
-    this.storageKey = storageKey;
+export function mapSiteItemRowToCustomItem(
+  row: Record<string, unknown> | null | undefined
+): CustomContentItem | null {
+  if (!row || typeof row !== 'object') return null;
+
+  const rawId = row.id;
+  const id =
+    typeof rawId === 'string' || typeof rawId === 'number'
+      ? String(rawId).trim()
+      : '';
+  const title = asNonEmptyString(row.title);
+  if (!id || !title) return null;
+
+  const description = asNonEmptyString(row.description) ?? '';
+  const sectionLabel =
+    asNonEmptyString(row.section_label) ??
+    asNonEmptyString(row.category) ??
+    'Destaque';
+  const priceOrValue =
+    asNonEmptyString(row.price_or_value) ??
+    asNonEmptyString(row.price) ??
+    null;
+  const imageUrl = sanitizeMediaUrl(
+    asNonEmptyString(row.image_url) ?? asNonEmptyString(row.image)
+  );
+  const imageAlt = asNonEmptyString(row.image_alt) ?? title;
+  const ctaLabel = asNonEmptyString(row.cta_label) ?? 'Saber mais';
+  const ctaUrl = sanitizeExternalLinkUrl(asNonEmptyString(row.cta_url));
+
+  return {
+    id,
+    title,
+    sectionLabel,
+    description,
+    priceOrValue,
+    imageUrl,
+    imageAlt,
+    ctaLabel,
+    ctaUrl,
+  };
+}
+
+export function mapCustomItemToSiteItemPayload(
+  item: Omit<CustomContentItem, 'id'>
+): SiteItemInsert {
+  const title = item.title.trim();
+  return {
+    title,
+    section_label: item.sectionLabel.trim() || 'Destaque',
+    description: item.description.trim(),
+    price_or_value: item.priceOrValue?.trim() || null,
+    image_url: sanitizeMediaUrl(item.imageUrl),
+    image_alt: item.imageAlt.trim() || title,
+    cta_label: item.ctaLabel.trim() || 'Saber mais',
+    cta_url: sanitizeExternalLinkUrl(item.ctaUrl),
+  };
+}
+
+export function mapSiteSettingsRowToPartialState(
+  row: Record<string, unknown> | null | undefined
+): Partial<PortfolioContentState> {
+  if (!row || typeof row !== 'object') return {};
+
+  const defaults = getDefaultPortfolioState();
+  const hasWhatsappCol =
+    'whatsapp_number' in row || 'whatsapp' in row;
+  const hasEmailCol =
+    'professional_email' in row || 'email' in row;
+
+  const whatsappRaw =
+    'whatsapp_number' in row ? row.whatsapp_number : row.whatsapp;
+  const emailRaw =
+    'professional_email' in row ? row.professional_email : row.email;
+
+  const contact = {
+    ...defaults.contact,
+    whatsappNumber: hasWhatsappCol
+      ? asNonEmptyString(whatsappRaw)
+      : defaults.contact.whatsappNumber,
+    whatsappDefaultMessage:
+      asNonEmptyString(row.whatsapp_default_message) ??
+      asNonEmptyString(row.whatsapp_message) ??
+      defaults.contact.whatsappDefaultMessage,
+    professionalEmail: hasEmailCol
+      ? asNonEmptyString(emailRaw)
+      : defaults.contact.professionalEmail,
+    instagramHandle:
+      asNonEmptyString(row.instagram_handle) ?? defaults.contact.instagramHandle,
+    instagramUrl:
+      sanitizeExternalLinkUrl(asNonEmptyString(row.instagram_url)) ??
+      defaults.contact.instagramUrl,
+    locationLabel:
+      asNonEmptyString(row.location_label) ?? defaults.contact.locationLabel,
+  };
+
+  const socials = Array.isArray(row.socials)
+    ? (row.socials as SocialChannelConfig[]).map((s) => ({
+        id: s.id,
+        label: s.label,
+        url: sanitizeExternalLinkUrl(s.url),
+      }))
+    : undefined;
+
+  const identity =
+    row.identity && typeof row.identity === 'object'
+      ? (row.identity as PortfolioContentState['identity'])
+      : undefined;
+
+  const projects = Array.isArray(row.projects)
+    ? (row.projects as ProjectItem[])
+    : undefined;
+
+  const publications = Array.isArray(row.publications)
+    ? (row.publications as PublicationItem[])
+    : undefined;
+
+  const skills = Array.isArray(row.skills)
+    ? (row.skills as SkillDomain[])
+    : undefined;
+
+  return {
+    contact,
+    ...(socials ? { socials } : {}),
+    ...(identity ? { identity } : {}),
+    ...(projects ? { projects } : {}),
+    ...(publications ? { publications } : {}),
+    ...(skills ? { skills } : {}),
+  };
+}
+
+export function mergeRemotePortfolioData(
+  items: CustomContentItem[],
+  settingsPartial: Partial<PortfolioContentState>
+): PortfolioContentState {
+  return normalizeState({
+    ...settingsPartial,
+    customItems: items,
+  });
+}
+
+/* ============================================================================
+ * REPOSITÓRIO SUPABASE (LEITURA, ESCRITA E REALTIME)
+ * ============================================================================ */
+
+function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return (
+    error.code === 'PGRST204' ||
+    error.code === '42703' ||
+    (typeof error.message === 'string' &&
+      (error.message.includes('column') || error.message.includes('schema cache')))
+  );
+}
+
+export async function fetchPortfolioFromSupabase(): Promise<SupabaseFetchResult> {
+  const defaults = getDefaultPortfolioState();
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      state: defaults,
+      fromCloud: false,
+      error: null,
+    };
   }
 
-  loadSync(): PortfolioContentState {
-    if (typeof window === 'undefined' || !window.localStorage) {
-      return getDefaultPortfolioState();
-    }
-    try {
-      const serialized = window.localStorage.getItem(this.storageKey);
-      if (!serialized) {
-        return getDefaultPortfolioState();
-      }
-      const parsed = JSON.parse(serialized) as Partial<PortfolioContentState>;
-      return normalizeState(parsed);
-    } catch {
-      return getDefaultPortfolioState();
-    }
-  }
+  try {
+    const [itemsResponse, settingsResponse] = await Promise.all([
+      supabase
+        .from('site_items')
+        .select('*')
+        .order('created_at', { ascending: true }),
+      supabase
+        .from('site_settings')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle(),
+    ]);
 
-  saveSync(state: PortfolioContentState): void {
-    if (typeof window === 'undefined' || !window.localStorage) {
-      return;
+    if (itemsResponse.error && settingsResponse.error) {
+      return {
+        state: defaults,
+        fromCloud: false,
+        error:
+          itemsResponse.error.message ||
+          settingsResponse.error.message ||
+          'Erro ao carregar dados do Supabase.',
+      };
     }
-    const clean = normalizeState(state);
-    window.localStorage.setItem(this.storageKey, JSON.stringify(clean));
-  }
 
-  resetSync(): PortfolioContentState {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.removeItem(this.storageKey);
-    }
-    return getDefaultPortfolioState();
+    const customItems = Array.isArray(itemsResponse.data)
+      ? itemsResponse.data
+          .map((row) => mapSiteItemRowToCustomItem(row as Record<string, unknown>))
+          .filter((item): item is CustomContentItem => item !== null)
+      : [];
+
+    const settingsPartial = mapSiteSettingsRowToPartialState(
+      (settingsResponse.data as Record<string, unknown> | null) ?? null
+    );
+
+    const merged = mergeRemotePortfolioData(customItems, settingsPartial);
+
+    return {
+      state: merged,
+      fromCloud: true,
+      error:
+        itemsResponse.error?.message ?? settingsResponse.error?.message ?? null,
+    };
+  } catch (err) {
+    return {
+      state: defaults,
+      fromCloud: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível ligar ao Supabase.',
+    };
   }
 }
 
-export const portfolioStore: PortfolioStorageAdapter =
-  new LocalStoragePortfolioAdapter();
+export async function createSiteItemInSupabase(
+  draft: Omit<CustomContentItem, 'id'>
+): Promise<SupabaseMutationResult<CustomContentItem>> {
+  if (!supabase) {
+    return {
+      data: null,
+      error:
+        'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.',
+    };
+  }
+
+  const payload = mapCustomItemToSiteItemPayload(draft);
+  let { data, error } = await supabase
+    .from('site_items')
+    .insert(payload)
+    .select('*')
+    .single();
+
+  if (isMissingColumnError(error)) {
+    const minimalPayload = {
+      title: payload.title,
+      description: payload.description,
+      image_url: payload.image_url,
+    };
+    const retry = await supabase
+      .from('site_items')
+      .insert(minimalPayload)
+      .select('*')
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
+
+  if (error || !data) {
+    return {
+      data: null,
+      error: error?.message ?? 'Erro ao criar item no Supabase.',
+    };
+  }
+
+  const mapped = mapSiteItemRowToCustomItem(data as Record<string, unknown>);
+  if (!mapped) {
+    return {
+      data: null,
+      error: 'O registo criado devolveu um formato inesperado.',
+    };
+  }
+
+  return { data: mapped, error: null };
+}
+
+export async function updateSiteItemInSupabase(
+  item: CustomContentItem
+): Promise<SupabaseMutationResult<CustomContentItem>> {
+  if (!supabase) {
+    return {
+      data: null,
+      error:
+        'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.',
+    };
+  }
+
+  const payload = mapCustomItemToSiteItemPayload(item);
+  let { data, error } = await supabase
+    .from('site_items')
+    .update(payload)
+    .eq('id', item.id)
+    .select('*')
+    .single();
+
+  if (isMissingColumnError(error)) {
+    const minimalPayload = {
+      title: payload.title,
+      description: payload.description,
+      image_url: payload.image_url,
+    };
+    const retry = await supabase
+      .from('site_items')
+      .update(minimalPayload)
+      .eq('id', item.id)
+      .select('*')
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
+
+  if (error || !data) {
+    return {
+      data: null,
+      error: error?.message ?? 'Erro ao atualizar item no Supabase.',
+    };
+  }
+
+  const mapped = mapSiteItemRowToCustomItem(data as Record<string, unknown>);
+  return {
+    data: mapped ?? item,
+    error: null,
+  };
+}
+
+export async function deleteSiteItemInSupabase(
+  id: string
+): Promise<SupabaseMutationResult<string>> {
+  if (!supabase) {
+    return {
+      data: null,
+      error:
+        'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.',
+    };
+  }
+
+  const { error } = await supabase.from('site_items').delete().eq('id', id);
+  if (error) {
+    return { data: null, error: error.message };
+  }
+  return { data: id, error: null };
+}
+
+export async function saveSiteSettingsInSupabase(
+  nextState: PortfolioContentState
+): Promise<SupabaseMutationResult<PortfolioContentState>> {
+  if (!supabase) {
+    return {
+      data: null,
+      error:
+        'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.',
+    };
+  }
+
+  const clean = normalizeState(nextState);
+  const fullPayload: SiteSettingsInsert = {
+    id: 1,
+    updated_at: new Date().toISOString(),
+    whatsapp_number: clean.contact.whatsappNumber,
+    whatsapp_default_message: clean.contact.whatsappDefaultMessage,
+    professional_email: clean.contact.professionalEmail,
+    instagram_handle: clean.contact.instagramHandle,
+    instagram_url: clean.contact.instagramUrl,
+    location_label: clean.contact.locationLabel,
+    socials: clean.socials as unknown as Json,
+    identity: clean.identity as unknown as Json,
+    projects: clean.projects as unknown as Json,
+    publications: clean.publications as unknown as Json,
+    skills: clean.skills as unknown as Json,
+  };
+
+  let { error } = await supabase
+    .from('site_settings')
+    .upsert(fullPayload, { onConflict: 'id' });
+
+  if (isMissingColumnError(error)) {
+    // Fallback compatível caso o utilizador tenha criado apenas os campos base em site_settings
+    const minimalPayload: SiteSettingsInsert = {
+      id: 1,
+      whatsapp_number: clean.contact.whatsappNumber,
+      whatsapp_default_message: clean.contact.whatsappDefaultMessage,
+      professional_email: clean.contact.professionalEmail,
+    };
+    const retry = await supabase
+      .from('site_settings')
+      .upsert(minimalPayload, { onConflict: 'id' });
+    error = retry.error;
+  }
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: clean, error: null };
+}
+
+export function subscribeToSupabaseChanges(onChange: () => void): () => void {
+  if (!supabase) {
+    return () => {};
+  }
+
+  const channel = supabase
+    .channel('public-orlando-portfolio-sync')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'site_items' },
+      () => {
+        onChange();
+      }
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'site_settings' },
+      () => {
+        onChange();
+      }
+    )
+    .subscribe();
+
+  return () => {
+    void supabase?.removeChannel(channel);
+  };
+}
 
 /* ============================================================================
- * OPERAÇÕES CRUD PURAS (TESTÁVEIS UNITARIAMENTE)
+ * OPERAÇÕES CRUD PURAS (TESTÁVEIS UNITARIAMENTE & SINCRONIZAÇÃO DE ESTADO)
  * ============================================================================ */
 
 export function upsertProject(
@@ -241,81 +638,6 @@ export function deleteSkillByTitle(
   return skills
     .filter((s) => s.title !== title)
     .map((s, idx) => ({ ...s, index: String(idx + 1).padStart(2, '0') }));
-}
-
-/* ============================================================================
- * AUTENTICAÇÃO & SESSÃO LOCAL DO PAINEL /admin
- * Nota: Ao integrar Supabase Auth ou Firebase Auth, substitua estas funções.
- * ============================================================================ */
-
-function computeSimpleDigest(value: string): string {
-  let hash = 2166136261;
-  for (let i = 0; i < value.length; i += 1) {
-    hash ^= value.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(16);
-}
-
-const EXPECTED_USER_DIGEST = computeSimpleDigest('umbelina');
-const EXPECTED_PASS_DIGEST = computeSimpleDigest('umbelina');
-
-export function verifyAdminCredentials(
-  username: string,
-  password: string
-): boolean {
-  const normalizedUser = username.trim().toLowerCase();
-  return (
-    computeSimpleDigest(normalizedUser) === EXPECTED_USER_DIGEST &&
-    computeSimpleDigest(password) === EXPECTED_PASS_DIGEST
-  );
-}
-
-export function saveAdminSession(username: string, now = Date.now()): AdminSession {
-  const session: AdminSession = {
-    username: username.trim().toLowerCase(),
-    authenticatedAt: now,
-    expiresAt: now + ADMIN_SESSION_TTL_MS,
-  };
-  if (typeof window !== 'undefined' && window.localStorage) {
-    window.localStorage.setItem(
-      ADMIN_SESSION_STORAGE_KEY,
-      JSON.stringify(session)
-    );
-  }
-  return session;
-}
-
-export function loadAdminSession(now = Date.now()): AdminSession | null {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return null;
-  }
-  try {
-    const raw = window.localStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<AdminSession>;
-    if (
-      typeof parsed.username !== 'string' ||
-      typeof parsed.expiresAt !== 'number' ||
-      parsed.expiresAt <= now
-    ) {
-      window.localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
-      return null;
-    }
-    return {
-      username: parsed.username,
-      authenticatedAt: parsed.authenticatedAt ?? now,
-      expiresAt: parsed.expiresAt,
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function clearAdminSession(): void {
-  if (typeof window !== 'undefined' && window.localStorage) {
-    window.localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
-  }
 }
 
 export function isAdminRoute(pathname: string, hash: string): boolean {

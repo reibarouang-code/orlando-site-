@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import {
+  getDefaultPortfolioState,
   NAV_DESTINATIONS,
   PAGE_ORDER,
   type PageId,
@@ -13,7 +14,12 @@ import {
   getAdjacentPage,
   resolvePageFromLocation,
 } from './utils/portfolioLogic';
-import { isAdminRoute, portfolioStore } from './utils/contentStore';
+import {
+  fetchPortfolioFromSupabase,
+  isAdminRoute,
+  subscribeToSupabaseChanges,
+} from './utils/contentStore';
+import { isSupabaseConfigured } from './lib/supabaseClient';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ProfileSection } from './components/ProfileSection';
@@ -36,7 +42,10 @@ function getInitialPage(): PageId {
 
 export default function App() {
   const [content, setContent] = useState<PortfolioContentState>(() =>
-    portfolioStore.loadSync()
+    getDefaultPortfolioState()
+  );
+  const [isLoadingContent, setIsLoadingContent] = useState<boolean>(
+    isSupabaseConfigured
   );
   const [isAdminView, setIsAdminView] = useState<boolean>(() =>
     isAdminRoute(window.location.pathname, window.location.hash)
@@ -68,14 +77,33 @@ export default function App() {
     dy: 0,
   });
 
-  const updateContent = useCallback((next: PortfolioContentState) => {
-    portfolioStore.saveSync(next);
-    setContent(portfolioStore.loadSync());
+  const refreshFromSupabase = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      setIsLoadingContent(false);
+      return;
+    }
+    const result = await fetchPortfolioFromSupabase();
+    if (result.fromCloud) {
+      setContent(result.state);
+    }
+    setIsLoadingContent(false);
   }, []);
 
-  const resetContent = useCallback(() => {
-    const restored = portfolioStore.resetSync();
-    setContent(restored);
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
+    void refreshFromSupabase();
+    const unsubscribe = subscribeToSupabaseChanges(() => {
+      void refreshFromSupabase();
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [refreshFromSupabase]);
+
+  const updateContent = useCallback((next: PortfolioContentState) => {
+    setContent(next);
   }, []);
 
   const openAdmin = useCallback(() => {
@@ -253,8 +281,9 @@ export default function App() {
       <>
         <AdminPanel
           content={content}
+          isLoadingContent={isLoadingContent}
           onUpdateContent={updateContent}
-          onResetContent={resetContent}
+          onRefreshContent={refreshFromSupabase}
           onExitAdmin={exitAdmin}
         />
         <Analytics />
@@ -294,6 +323,23 @@ export default function App() {
       </a>
 
       <Navbar activePage={activePage} onNavigate={navigateToPage} />
+
+      {/* Estado de carregamento discreto enquanto sincroniza itens e definições do Supabase */}
+      {isLoadingContent && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed top-20 right-5 z-40"
+        >
+          <div className="liquid-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-medium text-[#D4D4D8]">
+            <Loader2
+              className="h-3.5 w-3.5 animate-spin text-[#C8A45D]"
+              aria-hidden="true"
+            />
+            <span>A sincronizar...</span>
+          </div>
+        </div>
+      )}
 
       {/* Feedback visual discreto durante o gesto horizontal */}
       {isDraggingHorizontal && Math.abs(dragOffsetX) > 12 && (

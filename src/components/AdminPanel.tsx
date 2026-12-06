@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -10,6 +11,7 @@ import {
   FolderKanban,
   ImagePlus,
   Layers,
+  Loader2,
   Lock,
   LogOut,
   Pencil,
@@ -21,29 +23,30 @@ import {
   User,
   X,
 } from 'lucide-react';
-import type {
-  CustomContentItem,
-  PortfolioContentState,
-  ProjectItem,
-  PublicationItem,
-  SkillDomain,
-  SkillIconKey,
-} from '../data/portfolioData';
 import {
-  clearAdminSession,
+  getDefaultPortfolioState,
+  type CustomContentItem,
+  type PortfolioContentState,
+  type ProjectItem,
+  type PublicationItem,
+  type SkillDomain,
+  type SkillIconKey,
+} from '../data/portfolioData';
+import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
+import {
+  createSiteItemInSupabase,
   createSlugId,
   deleteCustomItemById,
   deleteProjectById,
   deletePublicationById,
+  deleteSiteItemInSupabase,
   deleteSkillByTitle,
-  loadAdminSession,
-  saveAdminSession,
+  saveSiteSettingsInSupabase,
+  updateSiteItemInSupabase,
   upsertCustomItem,
   upsertProject,
   upsertPublication,
   upsertSkill,
-  verifyAdminCredentials,
-  type AdminSession,
 } from '../utils/contentStore';
 import {
   sanitizeExternalLinkUrl,
@@ -53,8 +56,9 @@ import {
 
 interface AdminPanelProps {
   content: PortfolioContentState;
+  isLoadingContent: boolean;
   onUpdateContent: (next: PortfolioContentState) => void;
-  onResetContent: () => void;
+  onRefreshContent: () => Promise<void>;
   onExitAdmin: () => void;
 }
 
@@ -110,23 +114,26 @@ const INPUT_CLASS =
 
 export function AdminPanel({
   content,
+  isLoadingContent,
   onUpdateContent,
-  onResetContent,
+  onRefreshContent,
   onExitAdmin,
 }: AdminPanelProps) {
-  const [session, setSession] = useState<AdminSession | null>(() =>
-    loadAdminSession()
-  );
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
 
-  // Estado de login
-  const [username, setUsername] = useState('');
+  // Estado de login (Supabase Auth)
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
   // Estado do dashboard autenticado
   const [activeTab, setActiveTab] = useState<AdminTab>('custom');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [isMutating, setIsMutating] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
 
   // Modais / Formulários de criação e edição
@@ -153,7 +160,54 @@ export function AdminPanel({
 
   const feedbackTimerRef = useRef<number | null>(null);
 
+  // Verificar sessão Supabase Auth em tempo real
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+
+    let mounted = true;
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return;
+      if (error) {
+        setLoginError(error.message);
+      }
+      setSession(data.session ?? null);
+      setAuthLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!mounted) return;
+      setSession(nextSession);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // Manter drafts sincronizados com atualizações vindas da nuvem
+  useEffect(() => {
+    setContactDraft(content.contact);
+    setSocialsDraft(content.socials);
+    setIdentityDraft(content.identity);
+  }, [content]);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
   const notify = (message: string) => {
+    setActionError(null);
     setFeedback(message);
     if (feedbackTimerRef.current) {
       window.clearTimeout(feedbackTimerRef.current);
@@ -163,71 +217,176 @@ export function AdminPanel({
     }, 3500);
   };
 
-  const handleLogin = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!username.trim() || !password) {
-      setLoginError('Introduza o utilizador e a senha.');
-      return;
+  const persistSettings = async (
+    nextState: PortfolioContentState,
+    successMsg: string
+  ): Promise<boolean> => {
+    setIsMutating(true);
+    setActionError(null);
+    const result = await saveSiteSettingsInSupabase(nextState);
+    setIsMutating(false);
+
+    if (result.error || !result.data) {
+      setActionError(
+        result.error ?? 'Não foi possível guardar as alterações no Supabase.'
+      );
+      return false;
     }
-    if (!verifyAdminCredentials(username, password)) {
-      setLoginError('Credenciais inválidas. Verifique o utilizador e a senha.');
-      return;
-    }
-    const created = saveAdminSession(username);
-    setSession(created);
-    setLoginError(null);
-    setUsername('');
-    setPassword('');
+
+    onUpdateContent(result.data);
+    notify(successMsg);
+    return true;
   };
 
-  const handleLogout = () => {
-    clearAdminSession();
+  const handleLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!supabase) {
+      setLoginError(
+        'Supabase ainda não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas variáveis de ambiente.'
+      );
+      return;
+    }
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
+      setLoginError('Introduza o e-mail e a senha de administrador.');
+      return;
+    }
+
+    setIsSigningIn(true);
+    setLoginError(null);
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password,
+    });
+
+    setIsSigningIn(false);
+
+    if (error || !data.session) {
+      setLoginError(
+        error?.message === 'Invalid login credentials'
+          ? 'Credenciais inválidas. Verifique o e-mail e a senha no Supabase Auth.'
+          : error?.message || 'Não foi possível iniciar sessão.'
+      );
+      return;
+    }
+
+    setSession(data.session);
+    setEmail('');
+    setPassword('');
+    void onRefreshContent();
+  };
+
+  const handleLogout = async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
     setSession(null);
     setEditingCustom(null);
     setEditingProject(null);
     setEditingPublication(null);
     setEditingSkill(null);
     setDeleteTarget(null);
+    setFeedback(null);
+    setActionError(null);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return;
+    setIsMutating(true);
+    setActionError(null);
+
     if (deleteTarget.kind === 'custom') {
+      const res = await deleteSiteItemInSupabase(deleteTarget.id);
+      setIsMutating(false);
+      if (res.error) {
+        setActionError(res.error);
+        return;
+      }
       onUpdateContent({
         ...content,
         customItems: deleteCustomItemById(content.customItems, deleteTarget.id),
       });
-      notify(`"${deleteTarget.label}" removido com sucesso.`);
-    } else if (deleteTarget.kind === 'project') {
-      onUpdateContent({
+      notify(`"${deleteTarget.label}" removido do Supabase com sucesso.`);
+      setDeleteTarget(null);
+      return;
+    }
+
+    if (deleteTarget.kind === 'project') {
+      const nextState: PortfolioContentState = {
         ...content,
         projects: deleteProjectById(content.projects, deleteTarget.id),
-      });
-      notify(`Projeto "${deleteTarget.label}" removido.`);
-    } else if (deleteTarget.kind === 'publication') {
-      onUpdateContent({
+      };
+      await persistSettings(
+        nextState,
+        `Projeto "${deleteTarget.label}" removido.`
+      );
+      setDeleteTarget(null);
+      return;
+    }
+
+    if (deleteTarget.kind === 'publication') {
+      const nextState: PortfolioContentState = {
         ...content,
         publications: deletePublicationById(
           content.publications,
           deleteTarget.id
         ),
-      });
-      notify(`Publicação "${deleteTarget.label}" removida.`);
-    } else if (deleteTarget.kind === 'skill') {
-      onUpdateContent({
+      };
+      await persistSettings(
+        nextState,
+        `Publicação "${deleteTarget.label}" removida.`
+      );
+      setDeleteTarget(null);
+      return;
+    }
+
+    if (deleteTarget.kind === 'skill') {
+      const nextState: PortfolioContentState = {
         ...content,
         skills: deleteSkillByTitle(content.skills, deleteTarget.title),
-      });
-      notify(`Competência "${deleteTarget.label}" removida.`);
-    } else if (deleteTarget.kind === 'reset') {
-      onResetContent();
-      notify('Conteúdo reposto para os valores originais.');
+      };
+      await persistSettings(
+        nextState,
+        `Competência "${deleteTarget.label}" removida.`
+      );
+      setDeleteTarget(null);
+      return;
     }
-    setDeleteTarget(null);
+
+    if (deleteTarget.kind === 'reset') {
+      const defaults = getDefaultPortfolioState();
+      const restored: PortfolioContentState = {
+        ...defaults,
+        customItems: content.customItems,
+      };
+      await persistSettings(
+        restored,
+        'Configurações e conteúdos padrão repostos na nuvem.'
+      );
+      setDeleteTarget(null);
+    }
   };
 
   /* --------------------------------------------------------------------------
-   * TELA DE LOGIN (/admin)
+   * VERIFICAÇÃO INICIAL DE SESSÃO SUPABASE
+   * ------------------------------------------------------------------------ */
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#050505] px-4 text-[#F5F5F5]">
+        <div className="liquid-glass flex items-center gap-3 rounded-full px-6 py-3.5 text-sm text-[#D4D4D8]">
+          <Loader2
+            className="h-4 w-4 animate-spin text-[#C8A45D]"
+            aria-hidden="true"
+          />
+          <span>A verificar sessão no Supabase...</span>
+        </div>
+      </div>
+    );
+  }
+
+  /* --------------------------------------------------------------------------
+   * TELA DE LOGIN (/admin) — SUPABASE AUTH
    * ------------------------------------------------------------------------ */
   if (!session) {
     return (
@@ -269,28 +428,40 @@ export function AdminPanel({
             </div>
 
             <p className="mt-5 text-sm leading-relaxed text-[#A1A1AA]">
-              Inicie sessão para gerir projetos, publicações, secções personalizadas, fotografia e contactos oficiais.
+              Autentique-se com a sua conta Supabase para gerir os itens do site, contactos oficiais e configurações em tempo real.
             </p>
+
+            {!isSupabaseConfigured && (
+              <div
+                role="status"
+                className="mt-4 rounded-2xl border border-[#C8A45D]/35 bg-[#C8A45D]/10 px-4 py-3 text-xs leading-relaxed text-[#E5C67D]"
+              >
+                Variáveis <code className="font-mono">VITE_SUPABASE_URL</code> e{' '}
+                <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> não
+                encontradas neste ambiente. Configure-as para ativar o login na
+                nuvem.
+              </div>
+            )}
 
             <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate>
               <div>
                 <label
-                  htmlFor="admin-username"
+                  htmlFor="admin-email"
                   className="block text-xs font-medium text-[#D4D4D8]"
                 >
-                  Utilizador
+                  E-mail
                 </label>
                 <input
-                  id="admin-username"
-                  name="username"
-                  type="text"
-                  autoComplete="username"
-                  value={username}
+                  id="admin-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
                   onChange={(e) => {
-                    setUsername(e.target.value);
+                    setEmail(e.target.value);
                     if (loginError) setLoginError(null);
                   }}
-                  placeholder="Introduza o utilizador"
+                  placeholder="admin@exemplo.com"
                   className={INPUT_CLASS}
                 />
               </div>
@@ -342,9 +513,18 @@ export function AdminPanel({
 
               <button
                 type="submit"
-                className="liquid-glass-button inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-[#F5F5F5]"
+                disabled={isSigningIn}
+                className="liquid-glass-button inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-[#F5F5F5] disabled:opacity-60"
               >
-                <span>Entrar no Painel</span>
+                {isSigningIn && (
+                  <Loader2
+                    className="h-4 w-4 animate-spin text-[#C8A45D]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span>
+                  {isSigningIn ? 'A autenticar...' : 'Entrar no Painel'}
+                </span>
               </button>
             </form>
           </div>
@@ -403,7 +583,7 @@ export function AdminPanel({
                 ORLANDO <span className="text-[#C8A45D]">Admin</span>
               </p>
               <p className="text-[11px] text-[#8A8A93]">
-                Sessão ativa: {session.username}
+                Sessão ativa: {session.user.email ?? 'Administrador'}
               </p>
             </div>
           </div>
@@ -424,7 +604,7 @@ export function AdminPanel({
               onClick={() =>
                 setDeleteTarget({
                   kind: 'reset',
-                  label: 'todos os conteúdos padrão',
+                  label: 'configurações padrão',
                 })
               }
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-white/25 hover:text-[#F5F5F5]"
@@ -435,7 +615,7 @@ export function AdminPanel({
 
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => void handleLogout()}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-red-400/35 bg-red-500/10 px-4 py-1.5 text-xs font-medium text-red-200 transition-colors hover:border-red-400/60 hover:bg-red-500/20"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
@@ -446,6 +626,33 @@ export function AdminPanel({
       </header>
 
       <main className="mx-auto max-w-[1200px] px-4 pt-8 sm:px-6 lg:px-8">
+        {isLoadingContent && (
+          <div className="mb-5 flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs text-[#A1A1AA]">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C8A45D]" aria-hidden="true" />
+            <span>A sincronizar dados com o Supabase...</span>
+          </div>
+        )}
+
+        {actionError && (
+          <div
+            role="alert"
+            className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          >
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-red-300" aria-hidden="true" />
+              <span>{actionError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              aria-label="Fechar erro"
+              className="text-red-200/80 hover:text-red-100"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {feedback && (
           <div
             role="status"
@@ -945,7 +1152,7 @@ export function AdminPanel({
 
               <form
                 className="mt-6 space-y-5"
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
                   const cleanInstagramUrl =
                     sanitizeExternalLinkUrl(contactDraft.instagramUrl) ??
@@ -954,7 +1161,7 @@ export function AdminPanel({
                     ...s,
                     url: sanitizeExternalLinkUrl(s.url),
                   }));
-                  onUpdateContent({
+                  const nextState: PortfolioContentState = {
                     ...content,
                     contact: {
                       ...contactDraft,
@@ -965,8 +1172,11 @@ export function AdminPanel({
                       instagramUrl: cleanInstagramUrl,
                     },
                     socials: cleanSocials,
-                  });
-                  notify('Contactos oficiais atualizados.');
+                  };
+                  await persistSettings(
+                    nextState,
+                    'Contactos oficiais guardados no Supabase.'
+                  );
                 }}
               >
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -1165,9 +1375,9 @@ export function AdminPanel({
 
               <form
                 className="mt-6 space-y-5"
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  onUpdateContent({
+                  const nextState: PortfolioContentState = {
                     ...content,
                     identity: {
                       ...identityDraft,
@@ -1178,8 +1388,11 @@ export function AdminPanel({
                         ),
                       },
                     },
-                  });
-                  notify('Identidade e retrato guardados.');
+                  };
+                  await persistSettings(
+                    nextState,
+                    'Identidade e retrato guardados no Supabase.'
+                  );
                 }}
               >
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -1421,17 +1634,17 @@ export function AdminPanel({
 
             <form
               className="mt-5 space-y-4"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (!editingCustom.title.trim() || !editingCustom.description.trim()) {
                   setMediaError('Preencha pelo menos o título e a descrição.');
                   return;
                 }
-                const itemToSave: CustomContentItem = {
-                  ...editingCustom,
-                  id:
-                    editingCustom.id ||
-                    createSlugId('item', editingCustom.title),
+                setIsMutating(true);
+                setMediaError(null);
+                setActionError(null);
+
+                const draftPayload: Omit<CustomContentItem, 'id'> = {
                   title: editingCustom.title.trim(),
                   sectionLabel: editingCustom.sectionLabel.trim() || 'Destaque',
                   description: editingCustom.description.trim(),
@@ -1442,12 +1655,29 @@ export function AdminPanel({
                   ctaLabel: editingCustom.ctaLabel.trim() || 'Saber mais',
                   ctaUrl: sanitizeExternalLinkUrl(editingCustom.ctaUrl),
                 };
+
+                const result = editingCustom.id
+                  ? await updateSiteItemInSupabase({
+                      ...draftPayload,
+                      id: editingCustom.id,
+                    })
+                  : await createSiteItemInSupabase(draftPayload);
+
+                setIsMutating(false);
+
+                if (result.error || !result.data) {
+                  setMediaError(
+                    result.error ?? 'Erro ao guardar o item no Supabase.'
+                  );
+                  return;
+                }
+
                 onUpdateContent({
                   ...content,
-                  customItems: upsertCustomItem(content.customItems, itemToSave),
+                  customItems: upsertCustomItem(content.customItems, result.data),
                 });
                 setEditingCustom(null);
-                notify(`Item "${itemToSave.title}" guardado.`);
+                notify(`Item "${result.data.title}" guardado no Supabase.`);
               }}
             >
               <div>
@@ -1690,7 +1920,7 @@ export function AdminPanel({
 
             <form
               className="mt-5 space-y-4"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (!editingProject.title.trim()) {
                   setMediaError('Indique o título do projeto.');
@@ -1734,12 +1964,14 @@ export function AdminPanel({
                     editingProject.externalUrl
                   ),
                 };
-                onUpdateContent({
-                  ...content,
-                  projects: upsertProject(content.projects, nextProject),
-                });
-                setEditingProject(null);
-                notify(`Projeto "${nextProject.title}" guardado.`);
+                const saved = await persistSettings(
+                  {
+                    ...content,
+                    projects: upsertProject(content.projects, nextProject),
+                  },
+                  `Projeto "${nextProject.title}" guardado no Supabase.`
+                );
+                if (saved) setEditingProject(null);
               }}
             >
               <div>
@@ -2024,7 +2256,7 @@ export function AdminPanel({
 
             <form
               className="mt-5 space-y-4"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (!editingPublication.title.trim()) {
                   setMediaError('Indique o título da publicação.');
@@ -2053,15 +2285,17 @@ export function AdminPanel({
                     q.trim()
                   ),
                 };
-                onUpdateContent({
-                  ...content,
-                  publications: upsertPublication(
-                    content.publications,
-                    nextPub
-                  ),
-                });
-                setEditingPublication(null);
-                notify(`Publicação "${nextPub.title}" guardada.`);
+                const saved = await persistSettings(
+                  {
+                    ...content,
+                    publications: upsertPublication(
+                      content.publications,
+                      nextPub
+                    ),
+                  },
+                  `Publicação "${nextPub.title}" guardada no Supabase.`
+                );
+                if (saved) setEditingPublication(null);
               }}
             >
               <div>
@@ -2280,7 +2514,7 @@ export function AdminPanel({
 
             <form
               className="mt-5 space-y-4"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (!editingSkill.item.title.trim()) return;
                 const nextSkill: SkillDomain = {
@@ -2294,16 +2528,18 @@ export function AdminPanel({
                     m.trim()
                   ),
                 };
-                onUpdateContent({
-                  ...content,
-                  skills: upsertSkill(
-                    content.skills,
-                    nextSkill,
-                    editingSkill.previousTitle
-                  ),
-                });
-                setEditingSkill(null);
-                notify(`Competência "${nextSkill.title}" guardada.`);
+                const saved = await persistSettings(
+                  {
+                    ...content,
+                    skills: upsertSkill(
+                      content.skills,
+                      nextSkill,
+                      editingSkill.previousTitle
+                    ),
+                  },
+                  `Competência "${nextSkill.title}" guardada no Supabase.`
+                );
+                if (saved) setEditingSkill(null);
               }}
             >
               <div>
@@ -2502,7 +2738,7 @@ export function AdminPanel({
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
                   {deleteTarget.kind === 'reset'
-                    ? 'Todas as alterações guardadas localmente serão substituídas pelos valores originais do site.'
+                    ? 'As configurações padrão (contactos, identidade e secções base) serão repostas no Supabase.'
                     : `Tem a certeza de que pretende apagar "${deleteTarget.label}"? Esta ação não pode ser anulada.`}
                 </p>
               </div>
@@ -2511,6 +2747,7 @@ export function AdminPanel({
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
+                disabled={isMutating}
                 onClick={() => setDeleteTarget(null)}
                 className="rounded-full border border-white/15 px-5 py-2 text-xs font-medium text-[#D4D4D8] hover:border-white/30"
               >
@@ -2518,12 +2755,18 @@ export function AdminPanel({
               </button>
               <button
                 type="button"
-                onClick={confirmDelete}
-                className="rounded-full border border-red-400/45 bg-red-500/20 px-5 py-2 text-xs font-medium text-red-100 transition-colors hover:bg-red-500/35"
+                disabled={isMutating}
+                onClick={() => void confirmDelete()}
+                className="inline-flex items-center gap-2 rounded-full border border-red-400/45 bg-red-500/20 px-5 py-2 text-xs font-medium text-red-100 transition-colors hover:bg-red-500/35 disabled:opacity-60"
               >
-                {deleteTarget.kind === 'reset'
-                  ? 'Confirmar reposição'
-                  : 'Confirmar exclusão'}
+                {isMutating && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                )}
+                <span>
+                  {deleteTarget.kind === 'reset'
+                    ? 'Confirmar reposição'
+                    : 'Confirmar exclusão'}
+                </span>
               </button>
             </div>
           </div>
