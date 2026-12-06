@@ -1,4 +1,4 @@
-import { ArrowUpRight, Lock, Mail, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Lock, Mail } from 'lucide-react';
 import {
   NAV_DESTINATIONS,
   type ContactInfoConfig,
@@ -6,6 +6,7 @@ import {
   type SiteIdentityConfig,
 } from '../data/portfolioData';
 import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/portfolioLogic';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FooterProps {
   identity: SiteIdentityConfig;
@@ -20,7 +21,10 @@ export function Footer({
   onNavigate,
   onOpenAdmin,
 }: FooterProps) {
-  const whatsappUrl = buildWhatsAppUrl(contact.whatsappNumber);
+  const whatsappUrl = buildWhatsAppUrl(
+    contact.whatsappNumber,
+    contact.whatsappDefaultMessage
+  );
   const mailtoUrl = buildMailtoUrl(contact.professionalEmail);
 
   return (
@@ -74,7 +78,7 @@ export function Footer({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C8A45D]"
                 >
-                  <MessageCircle className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
                   <span>{contact.whatsappNumber}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>

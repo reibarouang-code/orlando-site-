@@ -625,7 +625,7 @@ export const CONTACT_INFO: ContactInfoConfig = {
   instagramUrl: 'https://www.instagram.com/alfredo.clean/',
   whatsappNumber: '+244 933 239 701',
   whatsappDefaultMessage:
-    'Olá Orlando, entro em contacto através do seu portfólio digital.',
+    'Olá Orlando, vi o teu portfólio e gostaria de falar contigo!',
   professionalEmail: 'orlandoalfredo46@gmail.com',
   professionalEmailPlaceholder: 'Email profissional a configurar brevemente',
   whatsappPlaceholder: 'Número de WhatsApp a configurar brevemente',

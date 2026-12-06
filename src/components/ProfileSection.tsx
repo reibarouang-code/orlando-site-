@@ -6,10 +6,10 @@ import {
   Layers,
   Mail,
   MapPin,
-  MessageCircle,
   Milestone,
   UserCheck,
 } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import {
   PROFILE_DATA,
   type ContactInfoConfig,
@@ -43,7 +43,10 @@ export function ProfileSection({
   onNavigate,
 }: ProfileSectionProps) {
   const confirmedSocials = getConfirmedSocialChannels(socials);
-  const whatsappUrl = buildWhatsAppUrl(contact.whatsappNumber);
+  const whatsappUrl = buildWhatsAppUrl(
+    contact.whatsappNumber,
+    contact.whatsappDefaultMessage
+  );
   const mailtoUrl = buildMailtoUrl(contact.professionalEmail);
 
   return (
@@ -285,8 +288,8 @@ export function ProfileSection({
                   rel="noopener noreferrer"
                   className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
                 >
-                  <MessageCircle className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
-                  <span>WhatsApp</span>
+                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
+                  <span>Falar no WhatsApp</span>
                 </a>
               )}
 

@@ -1,15 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
   Compass,
   FolderKanban,
-  ImagePlus,
+  Instagram,
   Mail,
-  MessageCircle,
-  RotateCcw,
 } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import type {
   ContactInfoConfig,
   CustomContentItem,
@@ -21,7 +20,6 @@ import {
   buildWhatsAppUrl,
   sanitizeExternalLinkUrl,
   sanitizeMediaUrl,
-  validatePortraitFile,
 } from '../utils/portfolioLogic';
 import {
   handleGlassPointerLeave,
@@ -35,7 +33,6 @@ interface HeroSectionProps {
   publicationsCount: number;
   customItems: CustomContentItem[];
   portraitUrl: string | null;
-  onPortraitChange: (nextUrl: string | null) => void;
   onNavigate: (page: PageId) => void;
 }
 
@@ -46,14 +43,15 @@ export function HeroSection({
   publicationsCount,
   customItems,
   portraitUrl,
-  onPortraitChange,
   onNavigate,
 }: HeroSectionProps) {
-  const [uploadError, setUploadError] = useState<string | null>(null);
   const [parallaxOffset, setParallaxOffset] = useState(0);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const whatsappUrl = buildWhatsAppUrl(contact.whatsappNumber);
+  const whatsappUrl = buildWhatsAppUrl(
+    contact.whatsappNumber,
+    contact.whatsappDefaultMessage
+  );
+  const instagramUrl = sanitizeExternalLinkUrl(contact.instagramUrl);
   const mailtoUrl = buildMailtoUrl(contact.professionalEmail);
 
   useEffect(() => {
@@ -77,38 +75,6 @@ export function HeroSection({
       window.removeEventListener('scroll', onScroll);
     };
   }, []);
-
-  const handlePortraitSelection = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    const validation = validatePortraitFile(file);
-    if (!validation.valid) {
-      setUploadError(validation.error ?? 'Ficheiro inválido.');
-      event.target.value = '';
-      return;
-    }
-
-    setUploadError(null);
-    if (portraitUrl && portraitUrl.startsWith('blob:')) {
-      URL.revokeObjectURL(portraitUrl);
-    }
-    const nextUrl = URL.createObjectURL(file);
-    onPortraitChange(nextUrl);
-  };
-
-  const handleResetPortrait = () => {
-    if (portraitUrl && portraitUrl.startsWith('blob:')) {
-      URL.revokeObjectURL(portraitUrl);
-    }
-    onPortraitChange(identity.portrait.imageUrl);
-    setUploadError(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
 
   return (
     <section
@@ -154,11 +120,11 @@ export function HeroSection({
                 {identity.subheadline}
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center gap-4">
+              <div className="mt-9 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onNavigate('projetos')}
-                  className="liquid-glass-button inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-7 py-3 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap shrink-0"
+                  className="liquid-glass-button inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap shrink-0"
                 >
                   <span>Explorar projetos</span>
                   <ArrowRight className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
@@ -167,7 +133,7 @@ export function HeroSection({
                 <button
                   type="button"
                   onClick={() => onNavigate('perfil')}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/14 bg-white/[0.04] px-7 py-3 text-sm font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#F5F5F5] active:scale-[0.98] whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-white/14 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#F5F5F5] active:scale-[0.98] whitespace-nowrap shrink-0"
                 >
                   Conhecer-me
                 </button>
@@ -177,11 +143,23 @@ export function HeroSection({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Falar pelo WhatsApp"
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-5 py-3 text-xs font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#F5F5F5] whitespace-nowrap shrink-0"
+                    className="liquid-glass-button inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border-[#25D366]/35 px-5 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#25D366]/70 active:scale-[0.98] whitespace-nowrap shrink-0"
                   >
-                    <MessageCircle className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-                    <span>WhatsApp</span>
+                    <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                    <span>Falar no WhatsApp</span>
+                  </a>
+                )}
+
+                {instagramUrl && (
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visitar Instagram ${contact.instagramHandle}`}
+                    className="liquid-glass-button inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border-[#E1306C]/30 px-5 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E1306C]/65 active:scale-[0.98] whitespace-nowrap shrink-0"
+                  >
+                    <Instagram className="h-4 w-4 text-[#F472B6]" aria-hidden="true" />
+                    <span>Instagram</span>
                   </a>
                 )}
 
@@ -189,7 +167,7 @@ export function HeroSection({
                   <a
                     href={mailtoUrl}
                     aria-label={`Enviar e-mail para ${contact.professionalEmail}`}
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-5 py-3 text-xs font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#F5F5F5] whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#F5F5F5] whitespace-nowrap shrink-0"
                   >
                     <Mail className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
                     <span>E-mail</span>
@@ -290,45 +268,10 @@ export function HeroSection({
                   <span className="text-[#C8A45D]">{identity.location}</span>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/avif"
-                    onChange={handlePortraitSelection}
-                    className="sr-only"
-                    id="portrait-upload-input"
-                    aria-label="Selecionar fotografia original para pré-visualização"
-                  />
-
-                  <label
-                    htmlFor="portrait-upload-input"
-                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#C8A45D] whitespace-nowrap"
-                  >
-                    <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {portraitUrl ? 'Trocar foto' : 'Adicionar fotografia original'}
-                    </span>
-                  </label>
-
-                  {portraitUrl && portraitUrl !== identity.portrait.imageUrl && (
-                    <button
-                      type="button"
-                      onClick={handleResetPortrait}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/12 px-3 py-1.5 text-[11px] font-medium text-[#A1A1AA] transition-colors duration-200 hover:text-[#F5F5F5] whitespace-nowrap"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Repor</span>
-                    </button>
-                  )}
-                </div>
+                <span className="text-[11px] tracking-[0.16em] text-[#71717A]">
+                  {identity.descriptor}
+                </span>
               </div>
-
-              {uploadError && (
-                <p role="alert" className="mt-2 text-xs text-red-400">
-                  {uploadError}
-                </p>
-              )}
             </div>
           </div>
         </div>

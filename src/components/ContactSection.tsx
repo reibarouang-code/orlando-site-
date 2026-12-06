@@ -8,10 +8,10 @@ import {
   Instagram,
   Linkedin,
   Mail,
-  MessageCircle,
   Music2,
   Send,
 } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import type {
   ContactInfoConfig,
   SocialChannelConfig,
@@ -66,7 +66,10 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
   const [channelNotice, setChannelNotice] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
-  const whatsappUrl = buildWhatsAppUrl(contact.whatsappNumber);
+  const whatsappUrl = buildWhatsAppUrl(
+    contact.whatsappNumber,
+    contact.whatsappDefaultMessage
+  );
   const mailtoUrl = buildMailtoUrl(contact.professionalEmail);
   const confirmedSocials = getConfirmedSocialChannels(socials);
 
@@ -241,11 +244,11 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                           href={whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="liquid-glass-button inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                          className="liquid-glass-button inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border-[#25D366]/35 px-5 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#25D366]/70 active:scale-[0.98]"
                         >
-                          <MessageCircle className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-                          <span>Conversar no WhatsApp</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                          <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                          <span>Falar no WhatsApp</span>
+                          <ArrowUpRight className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
                         </a>
                       ) : (
                         <button
@@ -253,8 +256,8 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                           onClick={handleUnconfiguredWhatsApp}
                           className="liquid-glass-button inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
                         >
-                          <MessageCircle className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-                          <span>WhatsApp</span>
+                          <WhatsAppIcon className="h-4 w-4 text-[#C8A45D]" />
+                          <span>Falar no WhatsApp</span>
                         </button>
                       )}
                     </div>

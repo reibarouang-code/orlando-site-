@@ -53,6 +53,12 @@ function normalizeState(raw: Partial<PortfolioContentState> | null): PortfolioCo
     contact: {
       ...defaults.contact,
       ...(raw.contact ?? {}),
+      whatsappDefaultMessage:
+        !raw.contact?.whatsappDefaultMessage ||
+        raw.contact.whatsappDefaultMessage ===
+          'Olá Orlando, entro em contacto através do seu portfólio digital.'
+          ? defaults.contact.whatsappDefaultMessage
+          : raw.contact.whatsappDefaultMessage,
       instagramUrl:
         sanitizeExternalLinkUrl(raw.contact?.instagramUrl) ??
         defaults.contact.instagramUrl,

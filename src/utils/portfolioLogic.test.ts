@@ -183,8 +183,11 @@ import { sanitizeExternalLinkUrl, sanitizeMediaUrl } from './portfolioLogic';
 
 test('confirmed CONTACT_INFO generates exact WhatsApp and Email action URLs', () => {
   assert.equal(
-    buildWhatsAppUrl(CONTACT_INFO.whatsappNumber),
-    'https://wa.me/244933239701'
+    buildWhatsAppUrl(
+      CONTACT_INFO.whatsappNumber,
+      CONTACT_INFO.whatsappDefaultMessage
+    ),
+    'https://wa.me/244933239701?text=Ol%C3%A1%20Orlando%2C%20vi%20o%20teu%20portf%C3%B3lio%20e%20gostaria%20de%20falar%20contigo!'
   );
   assert.equal(
     buildMailtoUrl(CONTACT_INFO.professionalEmail),

@@ -24,6 +24,7 @@ import { SkillsSection } from './components/SkillsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { AdminPanel } from './components/AdminPanel';
+import { WhatsAppFloatingButton } from './components/WhatsAppFloatingButton';
 
 function getInitialPage(): PageId {
   return resolvePageFromLocation(
@@ -44,14 +45,10 @@ export default function App() {
   const [transitionDir, setTransitionDir] = useState<'next' | 'prev' | 'fade'>(
     'fade'
   );
-  const [portraitOverrideUrl, setPortraitOverrideUrl] = useState<string | null>(
-    null
-  );
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const [isDraggingHorizontal, setIsDraggingHorizontal] = useState(false);
 
-  const portraitUrl =
-    portraitOverrideUrl ?? content.identity.portrait.imageUrl;
+  const portraitUrl = content.identity.portrait.imageUrl;
 
   const gestureRef = useRef<{
     active: boolean;
@@ -71,24 +68,14 @@ export default function App() {
     dy: 0,
   });
 
-  useEffect(() => {
-    return () => {
-      if (portraitOverrideUrl && portraitOverrideUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(portraitOverrideUrl);
-      }
-    };
-  }, [portraitOverrideUrl]);
-
   const updateContent = useCallback((next: PortfolioContentState) => {
     portfolioStore.saveSync(next);
     setContent(portfolioStore.loadSync());
-    setPortraitOverrideUrl(null);
   }, []);
 
   const resetContent = useCallback(() => {
     const restored = portfolioStore.resetSync();
     setContent(restored);
-    setPortraitOverrideUrl(null);
   }, []);
 
   const openAdmin = useCallback(() => {
@@ -348,11 +335,6 @@ export default function App() {
               publicationsCount={content.publications.length}
               customItems={content.customItems}
               portraitUrl={portraitUrl}
-              onPortraitChange={(nextUrl) =>
-                setPortraitOverrideUrl(
-                  nextUrl === content.identity.portrait.imageUrl ? null : nextUrl
-                )
-              }
               onNavigate={navigateToPage}
             />
           )}
@@ -454,6 +436,7 @@ export default function App() {
         onNavigate={navigateToPage}
         onOpenAdmin={openAdmin}
       />
+      <WhatsAppFloatingButton contact={content.contact} />
       <Analytics />
     </div>
   );
