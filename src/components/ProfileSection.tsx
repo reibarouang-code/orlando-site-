@@ -4,33 +4,47 @@ import {
   Globe,
   Instagram,
   Layers,
+  Mail,
   MapPin,
+  MessageCircle,
   Milestone,
   UserCheck,
 } from 'lucide-react';
 import {
-  CONTACT_INFO,
   PROFILE_DATA,
-  SITE_IDENTITY,
-  SOCIAL_CHANNELS,
+  type ContactInfoConfig,
   type PageId,
+  type SiteIdentityConfig,
+  type SocialChannelConfig,
 } from '../data/portfolioData';
-import { getConfirmedSocialChannels } from '../utils/portfolioLogic';
+import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  getConfirmedSocialChannels,
+} from '../utils/portfolioLogic';
 import {
   handleGlassPointerLeave,
   handleGlassPointerMove,
 } from '../utils/useGlassSheen';
 
 interface ProfileSectionProps {
+  identity: SiteIdentityConfig;
+  contact: ContactInfoConfig;
+  socials: SocialChannelConfig[];
   portraitUrl: string | null;
   onNavigate: (page: PageId) => void;
 }
 
 export function ProfileSection({
+  identity,
+  contact,
+  socials,
   portraitUrl,
   onNavigate,
 }: ProfileSectionProps) {
-  const confirmedSocials = getConfirmedSocialChannels(SOCIAL_CHANNELS);
+  const confirmedSocials = getConfirmedSocialChannels(socials);
+  const whatsappUrl = buildWhatsAppUrl(contact.whatsappNumber);
+  const mailtoUrl = buildMailtoUrl(contact.professionalEmail);
 
   return (
     <section
@@ -52,7 +66,7 @@ export function ProfileSection({
           </div>
 
           <p className="text-xs text-[#8A8A93]">
-            {PROFILE_DATA.name} · {PROFILE_DATA.identity} · {PROFILE_DATA.location}
+            {identity.name} · {identity.descriptor} · {identity.location}
           </p>
         </div>
 
@@ -67,7 +81,7 @@ export function ProfileSection({
               {portraitUrl ? (
                 <img
                   src={portraitUrl}
-                  alt={SITE_IDENTITY.portrait.imageAlt}
+                  alt={identity.portrait.imageAlt}
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover object-top"
                 />
@@ -75,7 +89,7 @@ export function ProfileSection({
                 <div className="flex h-full flex-col items-center justify-between p-6 text-center">
                   <div className="flex w-full items-center justify-between text-[11px] tracking-[0.18em] text-[#8A8A93]">
                     <span>PERFIL</span>
-                    <span className="text-[#C8A45D]">ANGOLA</span>
+                    <span className="text-[#C8A45D]">{identity.location}</span>
                   </div>
                   <div className="my-auto">
                     <UserCheck
@@ -83,7 +97,7 @@ export function ProfileSection({
                       aria-hidden="true"
                     />
                     <p className="mt-4 font-serif text-xl text-[#F5F5F5]">
-                      {SITE_IDENTITY.brand}
+                      {identity.brand}
                     </p>
                     <p className="mt-2 text-xs leading-relaxed text-[#8A8A93]">
                       Espaço sincronizado com a fotografia original configurada na página inicial.
@@ -116,7 +130,7 @@ export function ProfileSection({
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs text-[#A1A1AA]">
                   <MapPin className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
-                  <span>{PROFILE_DATA.location}</span>
+                  <span>{identity.location}</span>
                 </span>
               </div>
 
@@ -139,7 +153,7 @@ export function ProfileSection({
               <div>
                 <p className="text-xs text-[#71717A]">Nome</p>
                 <p className="mt-1 text-sm font-medium text-[#F5F5F5]">
-                  {PROFILE_DATA.name}
+                  {identity.name}
                 </p>
               </div>
               <div>
@@ -151,7 +165,7 @@ export function ProfileSection({
               <div>
                 <p className="text-xs text-[#71717A]">Localização</p>
                 <p className="mt-1 text-sm font-medium text-[#F5F5F5]">
-                  {PROFILE_DATA.location}
+                  {identity.location}
                 </p>
               </div>
             </div>
@@ -245,24 +259,46 @@ export function ProfileSection({
               <div className="flex items-center gap-2.5">
                 <Instagram className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
                 <h3 className="text-base font-semibold text-[#F5F5F5]">
-                  Redes Sociais Oficiais
+                  Contactos &amp; Redes Oficiais
                 </h3>
               </div>
               <p className="mt-3 text-sm text-[#A1A1AA]">
-                Canal oficial confirmado no Instagram para acompanhamento e contacto direto.
+                Canais oficiais confirmados para acompanhamento profissional e contacto direto.
               </p>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <a
-                href={CONTACT_INFO.instagramUrl}
+                href={contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
               >
                 <Instagram className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
-                <span>{CONTACT_INFO.instagramHandle}</span>
+                <span>{contact.instagramHandle}</span>
               </a>
+
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+
+              {mailtoUrl && (
+                <a
+                  href={mailtoUrl}
+                  className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
+                >
+                  <Mail className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                  <span>E-mail</span>
+                </a>
+              )}
 
               {confirmedSocials.map((social) => (
                 <a

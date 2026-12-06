@@ -1,32 +1,50 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   Compass,
   FolderKanban,
   ImagePlus,
   Mail,
+  MessageCircle,
   RotateCcw,
 } from 'lucide-react';
-import {
-  PROJECTS,
-  PUBLICATIONS,
-  SITE_IDENTITY,
-  type PageId,
+import type {
+  ContactInfoConfig,
+  CustomContentItem,
+  PageId,
+  SiteIdentityConfig,
 } from '../data/portfolioData';
-import { validatePortraitFile } from '../utils/portfolioLogic';
+import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  sanitizeExternalLinkUrl,
+  sanitizeMediaUrl,
+  validatePortraitFile,
+} from '../utils/portfolioLogic';
 import {
   handleGlassPointerLeave,
   handleGlassPointerMove,
 } from '../utils/useGlassSheen';
 
 interface HeroSectionProps {
+  identity: SiteIdentityConfig;
+  contact: ContactInfoConfig;
+  projectsCount: number;
+  publicationsCount: number;
+  customItems: CustomContentItem[];
   portraitUrl: string | null;
   onPortraitChange: (nextUrl: string | null) => void;
   onNavigate: (page: PageId) => void;
 }
 
 export function HeroSection({
+  identity,
+  contact,
+  projectsCount,
+  publicationsCount,
+  customItems,
   portraitUrl,
   onPortraitChange,
   onNavigate,
@@ -34,6 +52,9 @@ export function HeroSection({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [parallaxOffset, setParallaxOffset] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const whatsappUrl = buildWhatsAppUrl(contact.whatsappNumber);
+  const mailtoUrl = buildMailtoUrl(contact.professionalEmail);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -82,7 +103,7 @@ export function HeroSection({
     if (portraitUrl && portraitUrl.startsWith('blob:')) {
       URL.revokeObjectURL(portraitUrl);
     }
-    onPortraitChange(SITE_IDENTITY.portrait.imageUrl);
+    onPortraitChange(identity.portrait.imageUrl);
     setUploadError(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -111,26 +132,26 @@ export function HeroSection({
           <div className="animate-page-fade flex flex-col justify-between lg:col-span-7">
             <div>
               <p className="text-xs font-medium tracking-[0.24em] text-[#C8A45D]">
-                <span>{SITE_IDENTITY.descriptor}</span>
+                <span>{identity.descriptor}</span>
                 <span className="mx-2.5 text-white/25" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#A1A1AA]">{SITE_IDENTITY.location}</span>
+                <span className="text-[#A1A1AA]">{identity.location}</span>
               </p>
 
               <h1
                 id="hero-nome"
                 className="mt-5 font-serif text-5xl font-semibold leading-none tracking-tight text-[#F5F5F5] sm:text-6xl lg:text-[5rem]"
               >
-                {SITE_IDENTITY.name}
+                {identity.name}
               </h1>
 
               <p className="mt-5 font-serif text-2xl font-medium leading-snug text-[#F5F5F5]/95 sm:text-3xl lg:text-[2.25rem]">
-                “{SITE_IDENTITY.headline}”
+                “{identity.headline}”
               </p>
 
               <p className="mt-6 max-w-[58ch] text-base leading-relaxed text-[#A1A1AA] sm:text-[17px]">
-                {SITE_IDENTITY.subheadline}
+                {identity.subheadline}
               </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -150,13 +171,37 @@ export function HeroSection({
                 >
                   Conhecer-me
                 </button>
+
+                {whatsappUrl && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Falar pelo WhatsApp"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-5 py-3 text-xs font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#F5F5F5] whitespace-nowrap shrink-0"
+                  >
+                    <MessageCircle className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                    <span>WhatsApp</span>
+                  </a>
+                )}
+
+                {mailtoUrl && (
+                  <a
+                    href={mailtoUrl}
+                    aria-label={`Enviar e-mail para ${contact.professionalEmail}`}
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-5 py-3 text-xs font-medium text-[#D4D4D8] transition-all duration-200 hover:border-[#C8A45D]/60 hover:text-[#F5F5F5] whitespace-nowrap shrink-0"
+                  >
+                    <Mail className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                    <span>E-mail</span>
+                  </a>
+                )}
               </div>
             </div>
 
             {/* Indicação de gesto e acesso rápido editorial */}
             <div className="mt-12 border-t border-white/10 pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#8A8A93]">
-                <span>{SITE_IDENTITY.brand}</span>
+                <span>{identity.brand}</span>
                 <span className="text-[#C8A45D]/90">
                   Deslize horizontalmente ou navegue pelas abas para explorar
                 </span>
@@ -178,7 +223,7 @@ export function HeroSection({
                 {portraitUrl ? (
                   <img
                     src={portraitUrl}
-                    alt={SITE_IDENTITY.portrait.imageAlt}
+                    alt={identity.portrait.imageAlt}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover object-top"
                   />
@@ -221,16 +266,16 @@ export function HeroSection({
                       </svg>
 
                       <p className="mt-5 font-serif text-xl font-medium text-[#F5F5F5]">
-                        {SITE_IDENTITY.portrait.placeholderTitle}
+                        {identity.portrait.placeholderTitle}
                       </p>
                       <p className="mt-2 max-w-[30ch] text-xs leading-relaxed text-[#8A8A93]">
-                        {SITE_IDENTITY.portrait.placeholderSubtitle}
+                        {identity.portrait.placeholderSubtitle}
                       </p>
                     </div>
 
                     <div className="flex w-full items-center justify-between border-t border-white/8 pt-3 text-[11px] text-[#71717A]">
-                      <span>ORLANDO</span>
-                      <span>Angola</span>
+                      <span>{identity.name}</span>
+                      <span>{identity.location}</span>
                     </div>
                   </div>
                 )}
@@ -238,11 +283,11 @@ export function HeroSection({
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-[11px] tracking-[0.14em] text-[#8A8A93]">
-                  <span className="text-[#F5F5F5]">{SITE_IDENTITY.name}</span>
+                  <span className="text-[#F5F5F5]">{identity.name}</span>
                   <span className="mx-2 text-white/25" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[#C8A45D]">{SITE_IDENTITY.location}</span>
+                  <span className="text-[#C8A45D]">{identity.location}</span>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -266,7 +311,7 @@ export function HeroSection({
                     </span>
                   </label>
 
-                  {portraitUrl && portraitUrl !== SITE_IDENTITY.portrait.imageUrl && (
+                  {portraitUrl && portraitUrl !== identity.portrait.imageUrl && (
                     <button
                       type="button"
                       onClick={handleResetPortrait}
@@ -309,7 +354,7 @@ export function HeroSection({
                 Projetos
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA]">
-                {PROJECTS.length} iniciativas digitais: LUXORA GAMING, ORLANDO FILOSOFANDO, ORLANDO RP, DIDYGRAM e futuros lançamentos.
+                {projectsCount} iniciativas digitais: LUXORA GAMING, ORLANDO FILOSOFANDO, ORLANDO RP, DIDYGRAM e futuros lançamentos.
               </p>
             </div>
           </button>
@@ -333,7 +378,7 @@ export function HeroSection({
                 Biblioteca &amp; Publicações
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA]">
-                {PUBLICATIONS.length} ensaios, reflexões filosóficas, investigações tecnológicas e notas científicas.
+                {publicationsCount} ensaios, reflexões filosóficas, investigações tecnológicas e notas científicas.
               </p>
             </div>
           </button>
@@ -381,11 +426,91 @@ export function HeroSection({
                 Contactos Oficiais
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA]">
-                Instagram @alfredo.clean, canais configuráveis e formulário direto para conversas e parcerias.
+                Instagram {contact.instagramHandle}, WhatsApp direto, e-mail e formulário de contacto.
               </p>
             </div>
           </button>
         </div>
+
+        {/* Secção dinâmica gerida pelo Painel Admin (exibida quando existem itens personalizados) */}
+        {customItems.length > 0 && (
+          <div className="mt-16 border-t border-white/10 pt-12">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
+                  Destaques &amp; Novidades
+                </p>
+                <h2 className="mt-2 font-serif text-3xl font-semibold text-[#F5F5F5]">
+                  Secções e itens personalizados
+                </h2>
+              </div>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {customItems.map((item) => {
+                const safeImg = sanitizeMediaUrl(item.imageUrl);
+                const safeCta = sanitizeExternalLinkUrl(item.ctaUrl);
+                return (
+                  <article
+                    key={item.id}
+                    onPointerMove={handleGlassPointerMove}
+                    onPointerLeave={handleGlassPointerLeave}
+                    className="liquid-glass-card flex flex-col justify-between overflow-hidden rounded-3xl"
+                  >
+                    {safeImg && (
+                      <div className="aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#0C0C0C]">
+                        <img
+                          src={safeImg}
+                          alt={item.imageAlt || item.title}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[11px] font-medium tracking-[0.14em] text-[#C8A45D]">
+                            {item.sectionLabel || 'Destaque'}
+                          </span>
+                          {item.priceOrValue && (
+                            <span className="rounded-full border border-[#C8A45D]/40 bg-[#C8A45D]/10 px-3 py-0.5 text-xs font-medium text-[#E5C67D]">
+                              {item.priceOrValue}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-3 font-serif text-2xl font-semibold text-[#F5F5F5]">
+                          {item.title}
+                        </h3>
+                        <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      {safeCta && (
+                        <div className="mt-5 border-t border-white/10 pt-4">
+                          <a
+                            href={safeCta}
+                            target={safeCta.startsWith('http') ? '_blank' : undefined}
+                            rel={
+                              safeCta.startsWith('http')
+                                ? 'noopener noreferrer'
+                                : undefined
+                            }
+                            className="liquid-glass-button inline-flex min-h-[40px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
+                          >
+                            <span>{item.ctaLabel || 'Saber mais'}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

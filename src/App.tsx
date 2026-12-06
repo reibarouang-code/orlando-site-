@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   NAV_DESTINATIONS,
   PAGE_ORDER,
-  SITE_IDENTITY,
   type PageId,
+  type PortfolioContentState,
 } from './data/portfolioData';
 import {
   applyBoundaryResistance,
@@ -12,6 +13,7 @@ import {
   getAdjacentPage,
   resolvePageFromLocation,
 } from './utils/portfolioLogic';
+import { isAdminRoute, portfolioStore } from './utils/contentStore';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ProfileSection } from './components/ProfileSection';
@@ -21,6 +23,7 @@ import { LibrarySection } from './components/LibrarySection';
 import { SkillsSection } from './components/SkillsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { AdminPanel } from './components/AdminPanel';
 
 function getInitialPage(): PageId {
   return resolvePageFromLocation(
@@ -31,15 +34,24 @@ function getInitialPage(): PageId {
 }
 
 export default function App() {
+  const [content, setContent] = useState<PortfolioContentState>(() =>
+    portfolioStore.loadSync()
+  );
+  const [isAdminView, setIsAdminView] = useState<boolean>(() =>
+    isAdminRoute(window.location.pathname, window.location.hash)
+  );
   const [activePage, setActivePage] = useState<PageId>(getInitialPage);
   const [transitionDir, setTransitionDir] = useState<'next' | 'prev' | 'fade'>(
     'fade'
   );
-  const [portraitUrl, setPortraitUrl] = useState<string | null>(
-    SITE_IDENTITY.portrait.imageUrl
+  const [portraitOverrideUrl, setPortraitOverrideUrl] = useState<string | null>(
+    null
   );
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const [isDraggingHorizontal, setIsDraggingHorizontal] = useState(false);
+
+  const portraitUrl =
+    portraitOverrideUrl ?? content.identity.portrait.imageUrl;
 
   const gestureRef = useRef<{
     active: boolean;
@@ -61,11 +73,37 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      if (portraitUrl && portraitUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(portraitUrl);
+      if (portraitOverrideUrl && portraitOverrideUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(portraitOverrideUrl);
       }
     };
-  }, [portraitUrl]);
+  }, [portraitOverrideUrl]);
+
+  const updateContent = useCallback((next: PortfolioContentState) => {
+    portfolioStore.saveSync(next);
+    setContent(portfolioStore.loadSync());
+    setPortraitOverrideUrl(null);
+  }, []);
+
+  const resetContent = useCallback(() => {
+    const restored = portfolioStore.resetSync();
+    setContent(restored);
+    setPortraitOverrideUrl(null);
+  }, []);
+
+  const openAdmin = useCallback(() => {
+    setIsAdminView(true);
+    if (window.location.pathname !== '/admin') {
+      window.history.pushState(null, '', '/admin');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const exitAdmin = useCallback(() => {
+    setIsAdminView(false);
+    window.history.pushState(null, '', `/#${activePage}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activePage]);
 
   const navigateToPage = useCallback(
     (nextPage: PageId, explicitDirection?: 'next' | 'prev') => {
@@ -87,16 +125,21 @@ export default function App() {
     [activePage]
   );
 
-  // Sincronização por hash e atalhos de teclado no desktop
+  // Sincronização de rota (/admin e hash) + atalhos de teclado no desktop
   useEffect(() => {
-    const onHashChange = () => {
-      const hash = window.location.hash.replace('#', '') as PageId;
-      if (PAGE_ORDER.includes(hash) && hash !== activePage) {
-        navigateToPage(hash);
+    const syncRoute = () => {
+      const admin = isAdminRoute(window.location.pathname, window.location.hash);
+      setIsAdminView(admin);
+      if (!admin) {
+        const hash = window.location.hash.replace('#', '') as PageId;
+        if (PAGE_ORDER.includes(hash) && hash !== activePage) {
+          navigateToPage(hash);
+        }
       }
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isAdminView) return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -119,13 +162,15 @@ export default function App() {
       }
     };
 
-    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [activePage, navigateToPage]);
+  }, [activePage, isAdminView, navigateToPage]);
 
   // Gestos de deslize horizontal (Pointer Events — compatível com Touch e Mouse/Trackpad drag)
   const shouldIgnoreGestureTarget = (target: EventTarget | null): boolean => {
@@ -216,6 +261,20 @@ export default function App() {
     }
   };
 
+  if (isAdminView) {
+    return (
+      <>
+        <AdminPanel
+          content={content}
+          onUpdateContent={updateContent}
+          onResetContent={resetContent}
+          onExitAdmin={exitAdmin}
+        />
+        <Analytics />
+      </>
+    );
+  }
+
   const prevPage = getAdjacentPage(activePage, 'prev', PAGE_ORDER);
   const nextPage = getAdjacentPage(activePage, 'next', PAGE_ORDER);
   const prevMeta = prevPage
@@ -283,13 +342,25 @@ export default function App() {
         <div key={activePage} className={animationClass}>
           {activePage === 'casa' && (
             <HeroSection
+              identity={content.identity}
+              contact={content.contact}
+              projectsCount={content.projects.length}
+              publicationsCount={content.publications.length}
+              customItems={content.customItems}
               portraitUrl={portraitUrl}
-              onPortraitChange={setPortraitUrl}
+              onPortraitChange={(nextUrl) =>
+                setPortraitOverrideUrl(
+                  nextUrl === content.identity.portrait.imageUrl ? null : nextUrl
+                )
+              }
               onNavigate={navigateToPage}
             />
           )}
           {activePage === 'perfil' && (
             <ProfileSection
+              identity={content.identity}
+              contact={content.contact}
+              socials={content.socials}
               portraitUrl={portraitUrl}
               onNavigate={navigateToPage}
             />
@@ -298,11 +369,24 @@ export default function App() {
             <AboutSection onNavigate={navigateToPage} />
           )}
           {activePage === 'projetos' && (
-            <ProjectsSection onNavigate={navigateToPage} />
+            <ProjectsSection
+              projects={content.projects}
+              customItems={content.customItems}
+              onNavigate={navigateToPage}
+            />
           )}
-          {activePage === 'publicacoes' && <LibrarySection />}
-          {activePage === 'competencias' && <SkillsSection />}
-          {activePage === 'contactos' && <ContactSection />}
+          {activePage === 'publicacoes' && (
+            <LibrarySection publications={content.publications} />
+          )}
+          {activePage === 'competencias' && (
+            <SkillsSection skills={content.skills} />
+          )}
+          {activePage === 'contactos' && (
+            <ContactSection
+              contact={content.contact}
+              socials={content.socials}
+            />
+          )}
         </div>
 
         {/* Navegação sequencial discreta entre páginas (equivalente desktop ao swipe) */}
@@ -364,7 +448,13 @@ export default function App() {
         </section>
       </main>
 
-      <Footer onNavigate={navigateToPage} />
+      <Footer
+        identity={content.identity}
+        contact={content.contact}
+        onNavigate={navigateToPage}
+        onOpenAdmin={openAdmin}
+      />
+      <Analytics />
     </div>
   );
 }

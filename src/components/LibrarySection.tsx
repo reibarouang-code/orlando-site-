@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import {
-  PUBLICATIONS,
-  type PublicationCategory,
-  type PublicationItem,
-} from '../data/portfolioData';
+import type { PublicationItem } from '../data/portfolioData';
 import {
   filterPublicationsByCategory,
   getPublicationCategories,
@@ -14,15 +10,18 @@ import {
   handleGlassPointerMove,
 } from '../utils/useGlassSheen';
 
-export function LibrarySection() {
-  const [selectedCategory, setSelectedCategory] =
-    useState<PublicationCategory>('Todas');
+interface LibrarySectionProps {
+  publications: PublicationItem[];
+}
+
+export function LibrarySection({ publications }: LibrarySectionProps) {
+  const [selectedCategory, setSelectedCategory] = useState<string>('Todas');
   const [activePublication, setActivePublication] =
     useState<PublicationItem | null>(null);
 
-  const categories = getPublicationCategories(PUBLICATIONS);
+  const categories = getPublicationCategories(publications);
   const visiblePublications = filterPublicationsByCategory(
-    PUBLICATIONS,
+    publications,
     selectedCategory
   );
 

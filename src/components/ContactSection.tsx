@@ -12,10 +12,10 @@ import {
   Music2,
   Send,
 } from 'lucide-react';
-import {
-  CONTACT_INFO,
-  SOCIAL_CHANNELS,
-  type SocialPlatformId,
+import type {
+  ContactInfoConfig,
+  SocialChannelConfig,
+  SocialPlatformId,
 } from '../data/portfolioData';
 import {
   buildMailtoUrl,
@@ -51,22 +51,24 @@ function SocialIcon({ id }: { id: SocialPlatformId }) {
   }
 }
 
-export function ContactSection() {
+interface ContactSectionProps {
+  contact: ContactInfoConfig;
+  socials: SocialChannelConfig[];
+}
+
+export function ContactSection({ contact, socials }: ContactSectionProps) {
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<ContactValidationErrors>({});
   const [submittedData, setSubmittedData] = useState<ContactFormValues | null>(
     null
   );
-  const [copiedInstagram, setCopiedInstagram] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'ig' | 'email' | 'wa' | null>(null);
   const [channelNotice, setChannelNotice] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
-  const whatsappUrl = buildWhatsAppUrl(
-    CONTACT_INFO.whatsappNumber,
-    CONTACT_INFO.whatsappDefaultMessage
-  );
-  const mailtoUrl = buildMailtoUrl(CONTACT_INFO.professionalEmail);
-  const confirmedSocials = getConfirmedSocialChannels(SOCIAL_CHANNELS);
+  const whatsappUrl = buildWhatsAppUrl(contact.whatsappNumber);
+  const mailtoUrl = buildMailtoUrl(contact.professionalEmail);
+  const confirmedSocials = getConfirmedSocialChannels(socials);
 
   const handleFieldChange = (
     field: keyof ContactFormValues,
@@ -99,25 +101,25 @@ export function ContactSection() {
     setErrors({});
   };
 
-  const handleCopyInstagram = async () => {
+  const handleCopy = async (key: 'ig' | 'email' | 'wa', text: string) => {
     try {
-      await navigator.clipboard.writeText(CONTACT_INFO.instagramHandle);
-      setCopiedInstagram(true);
-      setTimeout(() => setCopiedInstagram(false), 2000);
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
     } catch {
-      setCopiedInstagram(false);
+      setCopiedKey(null);
     }
   };
 
   const handleUnconfiguredWhatsApp = () => {
     setChannelNotice(
-      'Contacto direto por WhatsApp preparado para configuração futura. Entretanto, utilize o Instagram @alfredo.clean ou o formulário.'
+      `Contacto direto por WhatsApp preparado para configuração. Entretanto, utilize o Instagram ${contact.instagramHandle} ou o formulário.`
     );
   };
 
   const handleUnconfiguredEmail = () => {
     setChannelNotice(
-      'Endereço de email profissional preparado para configuração futura. Pode enviar a sua mensagem diretamente pelo formulário ao lado.'
+      'Endereço de email profissional preparado para configuração. Pode enviar a sua mensagem diretamente pelo formulário ao lado.'
     );
     nameInputRef.current?.focus();
   };
@@ -161,14 +163,14 @@ export function ContactSection() {
                     <div>
                       <p className="text-xs text-[#8A8A93]">Instagram</p>
                       <p className="text-base font-semibold text-[#F5F5F5]">
-                        {CONTACT_INFO.instagramHandle}
+                        {contact.instagramHandle}
                       </p>
                     </div>
                   </div>
 
                   <div className="mt-5 flex flex-wrap gap-3">
                     <a
-                      href={CONTACT_INFO.instagramUrl}
+                      href={contact.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="liquid-glass-button inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
@@ -179,11 +181,11 @@ export function ContactSection() {
 
                     <button
                       type="button"
-                      onClick={handleCopyInstagram}
+                      onClick={() => handleCopy('ig', contact.instagramHandle)}
                       aria-label="Copiar utilizador do Instagram"
                       className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-[#D4D4D8] transition-colors hover:border-[#C8A45D]/60 hover:text-[#F5F5F5]"
                     >
-                      {copiedInstagram ? (
+                      {copiedKey === 'ig' ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
                           <span>Copiado</span>
@@ -198,72 +200,124 @@ export function ContactSection() {
                   </div>
                 </div>
 
-                {/* WhatsApp e Email configuráveis */}
+                {/* WhatsApp e Email oficiais */}
                 <div
                   onPointerMove={handleGlassPointerMove}
                   onPointerLeave={handleGlassPointerLeave}
-                  className="liquid-glass-card rounded-3xl p-6"
+                  className="liquid-glass-card space-y-5 rounded-3xl p-6"
                 >
-                  <p className="text-xs font-medium text-[#8A8A93]">
-                    Canais diretos
-                  </p>
-
-                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {whatsappUrl ? (
-                      <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="liquid-glass-button inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
-                      >
-                        <MessageCircle className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-                        <span>WhatsApp</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleUnconfiguredWhatsApp}
-                        className="liquid-glass-button inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
-                      >
-                        <MessageCircle className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-                        <span>WhatsApp</span>
-                      </button>
-                    )}
-
-                    {mailtoUrl ? (
-                      <a
-                        href={mailtoUrl}
-                        className="liquid-glass-button inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
-                      >
-                        <Mail className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-                        <span>Email profissional</span>
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleUnconfiguredEmail}
-                        className="liquid-glass-button inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
-                      >
-                        <Mail className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-                        <span>Email profissional</span>
-                      </button>
-                    )}
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs text-[#8A8A93]">WhatsApp direto</p>
+                      {contact.whatsappNumber && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopy('wa', contact.whatsappNumber!)
+                          }
+                          aria-label="Copiar número do WhatsApp"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-[#C8A45D]"
+                        >
+                          {copiedKey === 'wa' ? (
+                            <>
+                              <Check className="h-3 w-3 text-[#C8A45D]" aria-hidden="true" />
+                              <span>Copiado</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" aria-hidden="true" />
+                              <span>Copiar número</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-1 text-base font-semibold text-[#F5F5F5]">
+                      {contact.whatsappNumber ?? contact.whatsappPlaceholder}
+                    </p>
+                    <div className="mt-3">
+                      {whatsappUrl ? (
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="liquid-glass-button inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                        >
+                          <MessageCircle className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                          <span>Conversar no WhatsApp</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleUnconfiguredWhatsApp}
+                          className="liquid-glass-button inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
+                        >
+                          <MessageCircle className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                          <span>WhatsApp</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="mt-4 border-t border-white/8 pt-3 text-xs text-[#8A8A93]">
-                    {CONTACT_INFO.professionalEmail ? (
-                      <p className="text-[#D4D4D8]">{CONTACT_INFO.professionalEmail}</p>
-                    ) : (
-                      <p>{CONTACT_INFO.professionalEmailPlaceholder}</p>
-                    )}
+                  <div className="border-t border-white/10 pt-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs text-[#8A8A93]">E-mail oficial</p>
+                      {contact.professionalEmail && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopy('email', contact.professionalEmail!)
+                          }
+                          aria-label="Copiar endereço de e-mail"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-[#C8A45D]"
+                        >
+                          {copiedKey === 'email' ? (
+                            <>
+                              <Check className="h-3 w-3 text-[#C8A45D]" aria-hidden="true" />
+                              <span>Copiado</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" aria-hidden="true" />
+                              <span>Copiar e-mail</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-1 break-all text-sm font-semibold text-[#F5F5F5]">
+                      {contact.professionalEmail ??
+                        contact.professionalEmailPlaceholder}
+                    </p>
+                    <div className="mt-3">
+                      {mailtoUrl ? (
+                        <a
+                          href={mailtoUrl}
+                          className="liquid-glass-button inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                        >
+                          <Mail className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                          <span>Enviar e-mail</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleUnconfiguredEmail}
+                          className="liquid-glass-button inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
+                        >
+                          <Mail className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                          <span>E-mail profissional</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {channelNotice && (
                     <p
                       role="status"
                       aria-live="polite"
-                      className="mt-3 border-t border-white/8 pt-3 text-xs leading-relaxed text-[#C8A45D]"
+                      className="border-t border-white/8 pt-3 text-xs leading-relaxed text-[#C8A45D]"
                     >
                       {channelNotice}
                     </p>
@@ -297,7 +351,7 @@ export function ContactSection() {
             </div>
 
             <p className="mt-8 text-xs text-[#71717A]">
-              {CONTACT_INFO.locationLabel}
+              {contact.locationLabel}
             </p>
           </div>
 
@@ -321,14 +375,14 @@ export function ContactSection() {
                     <span className="text-[#F5F5F5]">
                       “{submittedData.subject}”
                     </span>{' '}
-                    foi validada. Para contacto imediato, visite também o Instagram{' '}
+                    foi validada. Para contacto imediato, utilize o WhatsApp ou o Instagram{' '}
                     <a
-                      href={CONTACT_INFO.instagramUrl}
+                      href={contact.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[#C8A45D] underline underline-offset-4 hover:text-[#E2C587]"
                     >
-                      {CONTACT_INFO.instagramHandle}
+                      {contact.instagramHandle}
                     </a>
                     .
                   </p>

@@ -178,17 +178,45 @@ export function getConfirmedSocialChannels(
   );
 }
 
-export function getProjectCategories(projects: ProjectItem[]): ProjectCategory[] {
-  const seen = new Set<ProjectCategory>(['Todos']);
+export function sanitizeMediaUrl(
+  rawUrl: string | null | undefined
+): string | null {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('/')) return trimmed;
+  if (trimmed.startsWith('blob:')) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^data:image\/(jpeg|jpg|png|webp|avif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return trimmed;
+  }
+  return null;
+}
+
+export function sanitizeExternalLinkUrl(
+  rawUrl: string | null | undefined
+): string | null {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('/')) return trimmed;
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(trimmed)) return trimmed;
+  return null;
+}
+
+export function getProjectCategories(projects: ProjectItem[]): string[] {
+  const seen = new Set<string>(['Todos']);
   for (const project of projects) {
-    seen.add(project.category);
+    if (project.category.trim()) {
+      seen.add(project.category.trim());
+    }
   }
   return Array.from(seen);
 }
 
 export function filterProjectsByCategory(
   projects: ProjectItem[],
-  category: ProjectCategory
+  category: string
 ): ProjectItem[] {
   if (category === 'Todos') {
     return projects;
@@ -198,17 +226,19 @@ export function filterProjectsByCategory(
 
 export function getPublicationCategories(
   publications: PublicationItem[]
-): PublicationCategory[] {
-  const seen = new Set<PublicationCategory>(['Todas']);
+): string[] {
+  const seen = new Set<string>(['Todas']);
   for (const item of publications) {
-    seen.add(item.category);
+    if (item.category.trim()) {
+      seen.add(item.category.trim());
+    }
   }
   return Array.from(seen);
 }
 
 export function filterPublicationsByCategory(
   publications: PublicationItem[],
-  category: PublicationCategory
+  category: string
 ): PublicationItem[] {
   if (category === 'Todas') {
     return publications;
@@ -216,17 +246,19 @@ export function filterPublicationsByCategory(
   return publications.filter((item) => item.category === category);
 }
 
-export function getSkillCategories(skills: SkillDomain[]): SkillCategory[] {
-  const seen = new Set<SkillCategory>(['Todas']);
+export function getSkillCategories(skills: SkillDomain[]): string[] {
+  const seen = new Set<string>(['Todas']);
   for (const skill of skills) {
-    seen.add(skill.category);
+    if (skill.category.trim()) {
+      seen.add(skill.category.trim());
+    }
   }
   return Array.from(seen);
 }
 
 export function filterSkillsByCategory(
   skills: SkillDomain[],
-  category: SkillCategory
+  category: string
 ): SkillDomain[] {
   if (category === 'Todas') {
     return skills;

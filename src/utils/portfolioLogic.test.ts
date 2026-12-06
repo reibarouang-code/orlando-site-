@@ -163,3 +163,105 @@ test('validateContactForm and validatePortraitFile enforce validation rules', ()
     false
   );
 });
+
+import {
+  CONTACT_INFO,
+  PROJECTS as BASE_PROJECTS,
+  PUBLICATIONS as BASE_PUBLICATIONS,
+} from '../data/portfolioData';
+import {
+  deleteCustomItemById,
+  deleteProjectById,
+  deletePublicationById,
+  isAdminRoute,
+  upsertCustomItem,
+  upsertProject,
+  upsertPublication,
+  verifyAdminCredentials,
+} from './contentStore';
+import { sanitizeExternalLinkUrl, sanitizeMediaUrl } from './portfolioLogic';
+
+test('confirmed CONTACT_INFO generates exact WhatsApp and Email action URLs', () => {
+  assert.equal(
+    buildWhatsAppUrl(CONTACT_INFO.whatsappNumber),
+    'https://wa.me/244933239701'
+  );
+  assert.equal(
+    buildMailtoUrl(CONTACT_INFO.professionalEmail),
+    'mailto:orlandoalfredo46@gmail.com'
+  );
+});
+
+test('URL sanitization blocks dangerous schemes and permits valid media/links', () => {
+  assert.equal(sanitizeMediaUrl('javascript:alert(1)'), null);
+  assert.equal(sanitizeMediaUrl('data:text/html,<script>alert(1)</script>'), null);
+  assert.equal(
+    sanitizeMediaUrl('/assets/aistudio/portrait.jfif'),
+    '/assets/aistudio/portrait.jfif'
+  );
+  assert.equal(
+    sanitizeMediaUrl('https://example.com/photo.jpg'),
+    'https://example.com/photo.jpg'
+  );
+  assert.equal(sanitizeExternalLinkUrl('javascript:void(0)'), null);
+  assert.equal(
+    sanitizeExternalLinkUrl('https://wa.me/244933239701'),
+    'https://wa.me/244933239701'
+  );
+});
+
+test('CRUD helpers add, edit, and delete projects, publications, and custom items cleanly', () => {
+  const newProject = {
+    ...BASE_PROJECTS[0],
+    id: 'novo-projeto-teste',
+    index: '',
+    title: 'Novo Projeto',
+    priceOrValue: '120.000 Kz',
+  };
+  const added = upsertProject(BASE_PROJECTS, newProject);
+  assert.equal(added.length, BASE_PROJECTS.length + 1);
+  assert.equal(added[added.length - 1].index, '06');
+
+  const edited = upsertProject(added, { ...newProject, title: 'Projeto Editado' });
+  assert.equal(edited.length, BASE_PROJECTS.length + 1);
+  assert.equal(edited.find((p) => p.id === 'novo-projeto-teste')?.title, 'Projeto Editado');
+
+  const removed = deleteProjectById(edited, 'novo-projeto-teste');
+  assert.equal(removed.length, BASE_PROJECTS.length);
+
+  const newPub = {
+    ...BASE_PUBLICATIONS[0],
+    id: 'nova-pub-teste',
+    index: '',
+    title: 'Novo Ensaio',
+  };
+  const pubAdded = upsertPublication(BASE_PUBLICATIONS, newPub);
+  assert.equal(pubAdded.length, BASE_PUBLICATIONS.length + 1);
+  assert.equal(deletePublicationById(pubAdded, 'nova-pub-teste').length, BASE_PUBLICATIONS.length);
+
+  const customAdded = upsertCustomItem([], {
+    id: 'custom-1',
+    title: 'Consultoria Criativa',
+    sectionLabel: 'Serviços',
+    description: 'Sessão de direção visual e estratégia digital.',
+    priceOrValue: '85.000 Kz',
+    imageUrl: null,
+    imageAlt: 'Consultoria Criativa',
+    ctaLabel: 'Solicitar',
+    ctaUrl: 'https://wa.me/244933239701',
+  });
+  assert.equal(customAdded.length, 1);
+  assert.equal(deleteCustomItemById(customAdded, 'custom-1').length, 0);
+});
+
+test('admin credentials and route detection verify expected values', () => {
+  assert.equal(verifyAdminCredentials('umbelina', 'umbelina'), true);
+  assert.equal(verifyAdminCredentials('  UMBELINA ', 'umbelina'), true);
+  assert.equal(verifyAdminCredentials('umbelina', 'errada'), false);
+  assert.equal(verifyAdminCredentials('admin', 'umbelina'), false);
+  assert.equal(isAdminRoute('/admin', ''), true);
+  assert.equal(isAdminRoute('/admin/', ''), true);
+  assert.equal(isAdminRoute('/', '#admin'), true);
+  assert.equal(isAdminRoute('/projetos', ''), false);
+});
+

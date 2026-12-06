@@ -62,8 +62,9 @@ export interface ProjectItem {
   id: string;
   index: string;
   title: string;
-  category: Exclude<ProjectCategory, 'Todos'>;
+  category: Exclude<ProjectCategory, 'Todos'> | string;
   statusLabel: string;
+  priceOrValue?: string | null;
   shortDescription: string;
   fullDescription: string;
   objective: string;
@@ -78,11 +79,23 @@ export interface ProjectItem {
   isUpcoming?: boolean;
 }
 
+export interface CustomContentItem {
+  id: string;
+  title: string;
+  sectionLabel: string;
+  description: string;
+  priceOrValue: string | null;
+  imageUrl: string | null;
+  imageAlt: string;
+  ctaLabel: string;
+  ctaUrl: string | null;
+}
+
 export interface PublicationItem {
   id: string;
   index: string;
   title: string;
-  category: Exclude<PublicationCategory, 'Todas'>;
+  category: Exclude<PublicationCategory, 'Todas'> | string;
   formatLabel: string;
   excerpt: string;
   bodyParagraphs: string[];
@@ -101,11 +114,49 @@ export interface AboutPillar {
 export interface SkillDomain {
   index: string;
   iconKey: SkillIconKey;
-  category: Exclude<SkillCategory, 'Todas'>;
+  category: Exclude<SkillCategory, 'Todas'> | string;
   title: string;
   summary: string;
   approach: string;
   focusMarkers: string[];
+}
+
+export interface SiteIdentityConfig {
+  name: string;
+  brand: string;
+  descriptor: string;
+  role: string;
+  location: string;
+  headline: string;
+  subheadline: string;
+  footerQuote: string;
+  portrait: {
+    imageUrl: string | null;
+    imageAlt: string;
+    placeholderTitle: string;
+    placeholderSubtitle: string;
+  };
+}
+
+export interface ContactInfoConfig {
+  instagramHandle: string;
+  instagramUrl: string;
+  whatsappNumber: string | null;
+  whatsappDefaultMessage: string;
+  professionalEmail: string | null;
+  professionalEmailPlaceholder: string;
+  whatsappPlaceholder: string;
+  locationLabel: string;
+}
+
+export interface PortfolioContentState {
+  identity: SiteIdentityConfig;
+  contact: ContactInfoConfig;
+  projects: ProjectItem[];
+  publications: PublicationItem[];
+  skills: SkillDomain[];
+  customItems: CustomContentItem[];
+  socials: SocialChannelConfig[];
 }
 
 export const PAGE_ORDER: PageId[] = [
@@ -128,7 +179,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
   { id: 'contactos', label: 'CONTACTOS', shortLabel: 'Contactos', tier: 'secondary' },
 ];
 
-export const SITE_IDENTITY = {
+export const SITE_IDENTITY: SiteIdentityConfig = {
   name: 'ORLANDO',
   brand: 'ORLANDO | Digital Creative',
   descriptor: 'DIGITAL CREATIVE.',
@@ -141,9 +192,7 @@ export const SITE_IDENTITY = {
   portrait: {
     /** Fotografia oficial do proprietário */
     imageUrl:
-      '/assets/aistudio/Gemini_Generated_Image_mj5yjdmj5yjdmj5y_5275b435.jfif' as
-        | string
-        | null,
+      '/assets/aistudio/Gemini_Generated_Image_mj5yjdmj5yjdmj5y_5275b435.jfif',
     imageAlt: 'Retrato profissional de ORLANDO — Digital Creative',
     placeholderTitle: 'Fotografia original de ORLANDO',
     placeholderSubtitle:
@@ -571,16 +620,43 @@ export const SOCIAL_CHANNELS: SocialChannelConfig[] = [
   { id: 'tiktok', label: 'TikTok', url: null },
 ];
 
-export const CONTACT_INFO = {
+export const CONTACT_INFO: ContactInfoConfig = {
   instagramHandle: '@alfredo.clean',
   instagramUrl: 'https://www.instagram.com/alfredo.clean/',
-  /** Substitua `null` pelo número internacional do WhatsApp (ex: "+244900000000") */
-  whatsappNumber: null as string | null,
+  whatsappNumber: '+244 933 239 701',
   whatsappDefaultMessage:
     'Olá Orlando, entro em contacto através do seu portfólio digital.',
-  /** Substitua `null` pelo email profissional quando estiver ativo */
-  professionalEmail: null as string | null,
+  professionalEmail: 'orlandoalfredo46@gmail.com',
   professionalEmailPlaceholder: 'Email profissional a configurar brevemente',
   whatsappPlaceholder: 'Número de WhatsApp a configurar brevemente',
   locationLabel: 'Angola · Aberto a colaborações e projetos digitais',
 };
+
+export const DEFAULT_CUSTOM_ITEMS: CustomContentItem[] = [];
+
+export function getDefaultPortfolioState(): PortfolioContentState {
+  return {
+    identity: {
+      ...SITE_IDENTITY,
+      portrait: { ...SITE_IDENTITY.portrait },
+    },
+    contact: { ...CONTACT_INFO },
+    projects: PROJECTS.map((p) => ({
+      ...p,
+      focusAreas: [...p.focusAreas],
+      gallery: p.gallery.map((g) => ({ ...g })),
+      technologies: p.technologies ? [...p.technologies] : null,
+    })),
+    publications: PUBLICATIONS.map((pub) => ({
+      ...pub,
+      bodyParagraphs: [...pub.bodyParagraphs],
+      keyQuestions: [...pub.keyQuestions],
+    })),
+    skills: SKILL_DOMAINS.map((s) => ({
+      ...s,
+      focusMarkers: [...s.focusMarkers],
+    })),
+    customItems: [],
+    socials: SOCIAL_CHANNELS.map((s) => ({ ...s })),
+  };
+}

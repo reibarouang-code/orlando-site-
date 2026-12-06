@@ -7,11 +7,7 @@ import {
   Palette,
   Search,
 } from 'lucide-react';
-import {
-  SKILL_DOMAINS,
-  type SkillCategory,
-  type SkillIconKey,
-} from '../data/portfolioData';
+import type { SkillDomain, SkillIconKey } from '../data/portfolioData';
 import {
   filterSkillsByCategory,
   getSkillCategories,
@@ -41,12 +37,15 @@ function SkillIcon({ iconKey }: { iconKey: SkillIconKey }) {
   }
 }
 
-export function SkillsSection() {
-  const [selectedCategory, setSelectedCategory] =
-    useState<SkillCategory>('Todas');
+interface SkillsSectionProps {
+  skills: SkillDomain[];
+}
 
-  const categories = getSkillCategories(SKILL_DOMAINS);
-  const visibleSkills = filterSkillsByCategory(SKILL_DOMAINS, selectedCategory);
+export function SkillsSection({ skills }: SkillsSectionProps) {
+  const [selectedCategory, setSelectedCategory] = useState<string>('Todas');
+
+  const categories = getSkillCategories(skills);
+  const visibleSkills = filterSkillsByCategory(skills, selectedCategory);
 
   return (
     <section

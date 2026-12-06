@@ -5,15 +5,16 @@ import {
   ChevronRight,
   X,
 } from 'lucide-react';
-import {
-  PROJECTS,
-  type PageId,
-  type ProjectCategory,
-  type ProjectItem,
+import type {
+  CustomContentItem,
+  PageId,
+  ProjectItem,
 } from '../data/portfolioData';
 import {
   filterProjectsByCategory,
   getProjectCategories,
+  sanitizeExternalLinkUrl,
+  sanitizeMediaUrl,
 } from '../utils/portfolioLogic';
 import {
   handleGlassPointerLeave,
@@ -21,17 +22,22 @@ import {
 } from '../utils/useGlassSheen';
 
 interface ProjectsSectionProps {
+  projects: ProjectItem[];
+  customItems: CustomContentItem[];
   onNavigate: (page: PageId) => void;
 }
 
-export function ProjectsSection({ onNavigate }: ProjectsSectionProps) {
-  const [selectedCategory, setSelectedCategory] =
-    useState<ProjectCategory>('Todos');
+export function ProjectsSection({
+  projects,
+  customItems,
+  onNavigate,
+}: ProjectsSectionProps) {
+  const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [galleryIndex, setGalleryIndex] = useState(0);
 
-  const categories = getProjectCategories(PROJECTS);
-  const visibleProjects = filterProjectsByCategory(PROJECTS, selectedCategory);
+  const categories = getProjectCategories(projects);
+  const visibleProjects = filterProjectsByCategory(projects, selectedCategory);
 
   const openProjectModal = (project: ProjectItem) => {
     setActiveProject(project);
@@ -160,9 +166,16 @@ export function ProjectsSection({ onNavigate }: ProjectsSectionProps) {
                     </span>
                   </div>
 
-                  <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-[#F5F5F5] sm:text-3xl">
-                    {project.title}
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-[#F5F5F5] sm:text-3xl">
+                      {project.title}
+                    </h2>
+                    {project.priceOrValue && (
+                      <span className="mt-3 rounded-full border border-[#C8A45D]/40 bg-[#C8A45D]/10 px-3 py-0.5 text-xs font-medium text-[#E5C67D]">
+                        {project.priceOrValue}
+                      </span>
+                    )}
+                  </div>
 
                   <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
                     {project.shortDescription}
@@ -191,6 +204,79 @@ export function ProjectsSection({ onNavigate }: ProjectsSectionProps) {
             </article>
           ))}
         </div>
+
+        {customItems.length > 0 && (
+          <div className="mt-16 border-t border-white/10 pt-12">
+            <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
+              Itens &amp; Secções Adicionais
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold text-[#F5F5F5]">
+              Ofertas, serviços e novidades
+            </h2>
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {customItems.map((item) => {
+                const safeImg = sanitizeMediaUrl(item.imageUrl);
+                const safeCta = sanitizeExternalLinkUrl(item.ctaUrl);
+                return (
+                  <article
+                    key={item.id}
+                    onPointerMove={handleGlassPointerMove}
+                    onPointerLeave={handleGlassPointerLeave}
+                    className="liquid-glass-card flex flex-col justify-between overflow-hidden rounded-3xl"
+                  >
+                    {safeImg && (
+                      <div className="aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#0C0C0C]">
+                        <img
+                          src={safeImg}
+                          alt={item.imageAlt || item.title}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[11px] font-medium tracking-[0.14em] text-[#C8A45D]">
+                            {item.sectionLabel || 'Item'}
+                          </span>
+                          {item.priceOrValue && (
+                            <span className="rounded-full border border-[#C8A45D]/40 bg-[#C8A45D]/10 px-3 py-0.5 text-xs font-medium text-[#E5C67D]">
+                              {item.priceOrValue}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-3 font-serif text-2xl font-semibold text-[#F5F5F5]">
+                          {item.title}
+                        </h3>
+                        <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
+                          {item.description}
+                        </p>
+                      </div>
+                      {safeCta && (
+                        <div className="mt-5 border-t border-white/10 pt-4">
+                          <a
+                            href={safeCta}
+                            target={safeCta.startsWith('http') ? '_blank' : undefined}
+                            rel={
+                              safeCta.startsWith('http')
+                                ? 'noopener noreferrer'
+                                : undefined
+                            }
+                            className="liquid-glass-button inline-flex min-h-[40px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
+                          >
+                            <span>{item.ctaLabel || 'Aceder'}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Apresentação visual completa do projeto (com galeria interativa) */}
