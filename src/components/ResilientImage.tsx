@@ -29,17 +29,17 @@ export function ResilientImage({
   if (!safeSrc || failed) {
     return (
       <div
-        className={`relative flex ${widthClass} flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,rgba(200,164,93,0.18)_0%,rgba(17,17,20,0.96)_72%)] p-5 text-center ${aspectClassName} ${className}`}
+        className={`relative flex ${widthClass} flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08)_0%,rgba(11,11,13,0.98)_72%)] p-5 text-center ${aspectClassName} ${className}`}
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#C8A45D]/35 bg-[#C8A45D]/10 text-[#C8A45D]">
+        <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/20 bg-white/[0.05] text-white">
           <Layers className="h-4 w-4" aria-hidden="true" />
         </span>
         {fallbackCategory && (
-          <p className="mt-2.5 text-[10px] font-medium tracking-[0.16em] text-[#C8A45D]">
+          <p className="mt-2.5 font-mono text-[10px] font-medium tracking-[0.16em] text-[#A1A1AA]">
             {fallbackCategory}
           </p>
         )}
-        <p className="mt-1 line-clamp-2 max-w-[26ch] font-serif text-base font-medium text-[#F5F5F5]">
+        <p className="mt-1 line-clamp-2 max-w-[26ch] font-serif text-base font-medium text-white">
           {fallbackTitle}
         </p>
       </div>

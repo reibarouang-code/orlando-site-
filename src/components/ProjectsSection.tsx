@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -14,11 +15,15 @@ import {
   filterProjectsByCategory,
   getProjectCategories,
 } from '../utils/portfolioLogic';
+import { computeCascadeDelay } from '../utils/smoothScrollLogic';
 import {
   handleGlassPointerLeave,
   handleGlassPointerMove,
 } from '../utils/useGlassSheen';
+import { inferNicheLoopVariant } from '../utils/nicheMediaLogic';
 import { CaseStudiesSection } from './CaseStudiesSection';
+import { SCROLL_VIEWPORT_CONFIG } from './ScrollReveal';
+import { LiquidGlassMediaLoop } from './visuals/LiquidGlassMediaLoop';
 
 interface ProjectsSectionProps {
   projects: ProjectItem[];
@@ -72,17 +77,17 @@ export function ProjectsSection({
   return (
     <section
       aria-labelledby="projetos-titulo"
-      className="bg-[#050505] pt-24 pb-16 lg:pt-28 lg:pb-24"
+      className="bg-[#050505] pt-28 pb-16 lg:pt-32 lg:pb-24"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
+            <p className="font-mono text-xs font-medium tracking-[0.22em] text-[#A1A1AA]">
               Portfólio &amp; Iniciativas
             </p>
             <h1
               id="projetos-titulo"
-              className="mt-4 font-serif text-4xl font-semibold leading-tight text-[#F5F5F5] sm:text-5xl"
+              className="mt-4 font-serif text-4xl font-medium leading-tight text-white sm:text-5xl"
             >
               Projetos construídos com intenção estética e visão.
             </h1>
@@ -105,7 +110,7 @@ export function ProjectsSection({
                   type="button"
                   onClick={() => setSelectedCategory(category)}
                   aria-pressed={isSelected}
-                  className={`min-h-[36px] rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 ${
+                  className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 ${
                     isSelected
                       ? 'liquid-glass-active text-[#F5F5F5]'
                       : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
@@ -121,36 +126,55 @@ export function ProjectsSection({
         {/* Grelha extensa de cartões de projetos */}
         <div className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
           {visibleProjects.map((project, idx) => (
-            <article
+            <motion.article
               key={project.id}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SCROLL_VIEWPORT_CONFIG}
+              transition={{
+                duration: 0.58,
+                delay: computeCascadeDelay(idx, 3, 0.08),
+                ease: [0.22, 1, 0.36, 1],
+              }}
               onPointerMove={handleGlassPointerMove}
               onPointerLeave={handleGlassPointerLeave}
               className={`liquid-glass-card group flex flex-col overflow-hidden rounded-3xl hover:-translate-y-1 ${
                 idx === 0 && visibleProjects.length === 5 ? 'md:col-span-2 lg:col-span-2' : ''
               }`}
             >
-              <div
-                className={`relative w-full overflow-hidden border-b border-white/10 bg-[#111111] ${
-                  idx === 0 && visibleProjects.length === 5
-                    ? 'aspect-[16/9]'
-                    : 'aspect-[4/3]'
-                }`}
-              >
-                {project.imageUrl ? (
+              {project.videoUrl || !project.imageUrl ? (
+                <LiquidGlassMediaLoop
+                  videoUrl={project.videoUrl}
+                  posterUrl={project.imageUrl}
+                  variant={inferNicheLoopVariant(
+                    `${project.category} ${project.title}`
+                  )}
+                  alt={project.imageAlt}
+                  aspectClassName={
+                    idx === 0 && visibleProjects.length === 5
+                      ? 'aspect-[16/9]'
+                      : 'aspect-[4/3]'
+                  }
+                  className="border-b border-white/10"
+                />
+              ) : (
+                <div
+                  className={`relative w-full overflow-hidden border-b border-white/10 bg-[#111111] ${
+                    idx === 0 && visibleProjects.length === 5
+                      ? 'aspect-[16/9]'
+                      : 'aspect-[4/3]'
+                  }`}
+                >
                   <img
                     src={project.imageUrl}
                     alt={project.imageAlt}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#111111] p-6 text-center">
-                    <span className="font-serif text-xl text-[#A1A1AA]">
-                      {project.title}
-                    </span>
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
 
               <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
                 <div>
@@ -162,17 +186,17 @@ export function ProjectsSection({
                       </span>
                       {project.statusLabel}
                     </span>
-                    <span className="tabular-nums text-[#C8A45D]">
+                    <span className="font-mono tabular-nums text-[#F4F4F5]">
                       {project.index}
                     </span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-[#F5F5F5] sm:text-3xl">
+                    <h2 className="mt-3 font-serif text-2xl font-medium tracking-tight text-white sm:text-3xl">
                       {project.title}
                     </h2>
                     {project.priceOrValue && (
-                      <span className="mt-3 rounded-full border border-[#C8A45D]/40 bg-[#C8A45D]/10 px-3 py-0.5 text-xs font-medium text-[#E5C67D]">
+                      <span className="mt-3 rounded-full border border-white/25 bg-white/[0.06] px-3 py-0.5 font-mono text-xs font-medium text-[#F4F4F5]">
                         {project.priceOrValue}
                       </span>
                     )}
@@ -182,8 +206,8 @@ export function ProjectsSection({
                     {project.shortDescription}
                   </p>
 
-                  <p className="mt-4 border-t border-white/8 pt-3 text-xs leading-relaxed text-[#8A8A93]">
-                    <span className="text-[#D4D4D8]">Objetivo:</span>{' '}
+                  <p className="mt-4 border-t border-white/[0.08] pt-3 text-xs leading-relaxed text-[#A1A1AA]">
+                    <span className="text-white">Objetivo:</span>{' '}
                     {project.objective}
                   </p>
                 </div>
@@ -192,17 +216,17 @@ export function ProjectsSection({
                   <button
                     type="button"
                     onClick={() => openProjectModal(project)}
-                    className="liquid-glass-button inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5] transition-all duration-200 active:scale-[0.98]"
+                    className="liquid-glass-button inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-white transition-all duration-200 active:scale-[0.98]"
                   >
                     <span>{project.linkLabel}</span>
                     <ArrowUpRight
-                      className="h-4 w-4 text-[#C8A45D]"
+                      className="h-4 w-4 text-[#A1A1AA]"
                       aria-hidden="true"
                     />
                   </button>
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
 
@@ -213,7 +237,6 @@ export function ProjectsSection({
           customItems={customItems}
           whatsappNumber={whatsappNumber}
           sectionId="projetos-estudos-caso"
-          compactHeader
         />
       </div>
 
@@ -228,23 +251,24 @@ export function ProjectsSection({
           onClick={() => setActiveProject(null)}
         >
           <div
+            data-lenis-prevent="true"
             className="liquid-glass max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/12 bg-[#0D0D10]/90 px-6 py-4 backdrop-blur-xl">
-              <p className="text-xs font-medium text-[#C8A45D]">
+              <p className="font-mono text-xs font-medium text-[#A1A1AA]">
                 {activeProject.category}
                 <span className="mx-2 text-white/25" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#D4D4D8]">{activeProject.statusLabel}</span>
+                <span className="text-white">{activeProject.statusLabel}</span>
               </p>
 
               <button
                 type="button"
                 onClick={() => setActiveProject(null)}
                 aria-label={`Fechar detalhes de ${activeProject.title}`}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-[#F5F5F5] transition-colors hover:border-[#C8A45D]/70"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition-colors hover:border-white/60"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -307,7 +331,7 @@ export function ProjectsSection({
                           aria-pressed={galleryIndex === idx}
                           className={`h-2 rounded-full transition-all ${
                             galleryIndex === idx
-                              ? 'w-6 bg-[#C8A45D]'
+                              ? 'w-6 bg-white'
                               : 'w-2 bg-white/25 hover:bg-white/45'
                           }`}
                         />
@@ -371,7 +395,7 @@ export function ProjectsSection({
                     className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-[#F5F5F5]"
                   >
                     <span>Aceder ao projeto</span>
-                    <ArrowUpRight className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
                   </a>
                 ) : (
                   <button
@@ -380,10 +404,10 @@ export function ProjectsSection({
                       setActiveProject(null);
                       onNavigate('contactos');
                     }}
-                    className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-[#F5F5F5]"
+                    className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-white"
                   >
                     <span>Conversar sobre este projeto</span>
-                    <ArrowUpRight className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
                   </button>
                 )}
 

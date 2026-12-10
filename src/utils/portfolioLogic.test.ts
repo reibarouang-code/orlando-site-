@@ -27,10 +27,13 @@ import {
   validatePortraitFile,
 } from './portfolioLogic';
 
-test('resolvePageFromLocation resolves hash, pathname, aliases, and safe fallback', () => {
+test('resolvePageFromLocation resolves hash, pathname, aliases, privacidade, and safe fallback', () => {
   assert.equal(resolvePageFromLocation('/', '#perfil', PAGE_ORDER), 'perfil');
   assert.equal(resolvePageFromLocation('/projetos', '', PAGE_ORDER), 'projetos');
   assert.equal(resolvePageFromLocation('/sobre-mim/', '', PAGE_ORDER), 'sobre');
+  assert.equal(resolvePageFromLocation('/privacidade', '', PAGE_ORDER), 'privacidade');
+  assert.equal(resolvePageFromLocation('/privacy', '', PAGE_ORDER), 'privacidade');
+  assert.equal(resolvePageFromLocation('/', '#politica-de-privacidade', PAGE_ORDER), 'privacidade');
   assert.equal(resolvePageFromLocation('/desconhecida', '', PAGE_ORDER), 'casa');
 });
 
@@ -168,12 +171,16 @@ import {
   CONTACT_INFO,
   DEMO_CASE_STUDIES,
   FALLBACK_WHATSAPP_NUMBER,
+  FAQ_ITEMS,
   PARTNERSHIPS_CONTENT,
   PAYPAY_DETAILS,
+  PRIVACY_POLICY_CONTENT,
   PROJECTS as BASE_PROJECTS,
   PUBLICATIONS as BASE_PUBLICATIONS,
   SERVICE_PLANS,
   SITE_IDENTITY,
+  STUDIO_SERVICES_SHOWCASE,
+  WORK_PROCESS_STEPS,
 } from '../data/portfolioData';
 import {
   deleteCustomItemById,
@@ -292,6 +299,7 @@ test('admin route detection and Supabase row mappers normalize data safely', () 
     description: 'Sessão estratégica',
     price_or_value: '75.000 Kz',
     image_url: 'https://example.com/cover.jpg',
+    video_url: 'https://cdn.example.com/loop.webm',
     cta_label: 'Falar no WhatsApp',
     cta_url: 'javascript:alert(1)',
   });
@@ -299,11 +307,13 @@ test('admin route detection and Supabase row mappers normalize data safely', () 
   assert.equal(mappedItem.id, 'uuid-123');
   assert.equal(mappedItem.title, 'Consultoria Criativa');
   assert.equal(mappedItem.imageUrl, 'https://example.com/cover.jpg');
+  assert.equal(mappedItem.videoUrl, 'https://cdn.example.com/loop.webm');
   assert.equal(mappedItem.ctaUrl, null);
 
   const payload = mapCustomItemToSiteItemPayload(mappedItem);
   assert.equal(payload.title, 'Consultoria Criativa');
   assert.equal(payload.price_or_value, '75.000 Kz');
+  assert.equal(payload.video_url, 'https://cdn.example.com/loop.webm');
 
   const partial = mapSiteSettingsRowToPartialState({
     id: 1,
@@ -320,15 +330,31 @@ test('admin route detection and Supabase row mappers normalize data safely', () 
   assert.equal(merged.contact.instagramUrl, CONTACT_INFO.instagramUrl);
 });
 
-test('hero conversion copy, service plans catalog with visuals, PayPay details, and partnerships are complete', () => {
+test('hero editorial copy, services showcase, process, FAQ, privacy policy, and PayPay details are complete', () => {
   assert.equal(
     SITE_IDENTITY.headline,
-    'Design, Sites, Redes Sociais e Automação para Marcas que Querem Vender Mais.'
+    'Design digital, web e presença social com estética atemporal.'
   );
   assert.equal(
     SITE_IDENTITY.subheadline,
-    'Soluções digitais com estética premium, planos claros a partir de 15.000 Kz e execução focada em resultado real.'
+    'Direção visual, sites orientados à conversão e gestão estratégica para marcas que procuram rigor, identidade clara e execução direta.'
   );
+  assert.ok(SITE_IDENTITY.portrait.imageUrl?.includes('Gemini_Generated_Image_mj5yjdmj5yjdmj5y'));
+
+  assert.equal(STUDIO_SERVICES_SHOWCASE.length, 3);
+  assert.deepEqual(
+    STUDIO_SERVICES_SHOWCASE.map((s) => s.romanNumeral),
+    ['I', 'II', 'III']
+  );
+
+  assert.equal(WORK_PROCESS_STEPS.length, 3);
+  assert.deepEqual(
+    WORK_PROCESS_STEPS.map((s) => s.number),
+    ['01', '02', '03']
+  );
+
+  assert.equal(FAQ_ITEMS.length, 5);
+  assert.equal(PRIVACY_POLICY_CONTENT.sections.length, 6);
 
   assert.equal(SERVICE_PLANS.length, 4);
   for (const service of SERVICE_PLANS) {
@@ -413,6 +439,7 @@ test('parseCaseStudySummary, mapSiteItemsToCaseStudies, and buildVisualPortfolio
     priceOrValue: '55.000 Kz',
     imageUrl: 'javascript:bad()',
     imageAlt: 'Clínica Vida',
+    videoUrl: '/videos/clinica-vida.webm',
     ctaLabel: 'Ver',
     ctaUrl: null,
   };
@@ -420,6 +447,7 @@ test('parseCaseStudySummary, mapSiteItemsToCaseStudies, and buildVisualPortfolio
   assert.equal(mapped.length, 1);
   assert.equal(mapped[0].isDemo, false);
   assert.equal(mapped[0].imageUrl, null);
+  assert.equal(mapped[0].videoUrl, '/videos/clinica-vida.webm');
   assert.equal(mapped[0].result, 'Agendamentos diretos');
 
   const combinedGallery = buildVisualPortfolioGallery([customItem], 8);

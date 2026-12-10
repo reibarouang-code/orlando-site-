@@ -1,236 +1,251 @@
 import { useEffect, useState } from 'react';
-import {
-  BookOpen,
-  Compass,
-  FolderKanban,
-  Home,
-  Info,
-  Mail,
-  User,
-} from 'lucide-react';
-import { NAV_DESTINATIONS, type PageId } from '../data/portfolioData';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import type { PageId } from '../data/portfolioData';
+
+export type HomeAnchorId =
+  | 'servicos'
+  | 'portfolio'
+  | 'processo'
+  | 'planos'
+  | 'faq'
+  | 'contactos';
 
 interface NavbarProps {
   activePage: PageId;
   onNavigate: (page: PageId) => void;
+  onScrollToAnchor: (anchor: HomeAnchorId) => void;
 }
 
-function DestinationIcon({
-  id,
-  active,
-  compact = false,
-}: {
-  id: PageId;
-  active: boolean;
-  compact?: boolean;
-}) {
-  const sizeCls = compact ? 'h-3 w-3 sm:h-4 sm:w-4' : 'h-4 w-4';
-  const cls = `${sizeCls} transition-transform duration-200 group-hover:scale-110 shrink-0 ${
-    active ? 'text-[#C8A45D]' : 'text-[#A1A1AA] group-hover:text-[#F5F5F5]'
-  }`;
+const HOME_ANCHOR_LINKS: { id: HomeAnchorId; label: string }[] = [
+  { id: 'servicos', label: 'Serviços' },
+  { id: 'portfolio', label: 'Portfólio' },
+  { id: 'processo', label: 'Processo' },
+  { id: 'planos', label: 'Planos' },
+  { id: 'faq', label: 'FAQ' },
+];
 
-  switch (id) {
-    case 'casa':
-      return <Home className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    case 'perfil':
-      return <User className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    case 'sobre':
-      return <Info className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    case 'projetos':
-      return <FolderKanban className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    case 'publicacoes':
-      return <BookOpen className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    case 'competencias':
-      return <Compass className={cls} strokeWidth={1.75} aria-hidden="true" />;
-    case 'contactos':
-      return <Mail className={cls} strokeWidth={1.75} aria-hidden="true" />;
-  }
-}
+const SECONDARY_LINKS: { id: PageId; label: string }[] = [
+  { id: 'perfil', label: 'Perfil' },
+  { id: 'sobre', label: 'Sobre mim' },
+  { id: 'projetos', label: 'Projetos completos' },
+  { id: 'publicacoes', label: 'Biblioteca' },
+  { id: 'competencias', label: 'Competências' },
+  { id: 'privacidade', label: 'Política de Privacidade' },
+];
 
-export function Navbar({ activePage, onNavigate }: NavbarProps) {
-  const [scrollProgress, setScrollProgress] = useState(0);
+export function Navbar({
+  activePage,
+  onNavigate,
+  onScrollToAnchor,
+}: NavbarProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 280,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
-    let rafId = 0;
-    const updateProgress = () => {
-      const doc = document.documentElement;
-      const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
-      const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-      setScrollProgress(ratio);
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
     };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
-    const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateProgress);
-    };
+  const handleAnchorClick = (anchor: HomeAnchorId) => {
+    setMobileMenuOpen(false);
+    onScrollToAnchor(anchor);
+  };
 
-    updateProgress();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [activePage]);
-
-  const essentialItems = NAV_DESTINATIONS.filter((d) => d.tier === 'essential');
-  const secondaryItems = NAV_DESTINATIONS.filter((d) => d.tier === 'secondary');
+  const handlePageClick = (page: PageId) => {
+    setMobileMenuOpen(false);
+    onNavigate(page);
+  };
 
   return (
     <>
-      {/* Indicador discreto de progresso de leitura */}
+      {/* Indicador minimalista de progresso de leitura no topo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 right-0 z-50 h-[2px] bg-white/5"
+        className="pointer-events-none fixed top-0 left-0 right-0 z-50 h-[2px] bg-white/[0.06]"
       >
-        <div
-          className="h-full origin-left bg-gradient-to-r from-[#C8A45D]/70 via-[#C8A45D] to-white/80 transition-transform duration-75"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+        <motion.div
+          className="h-full origin-left bg-white/80"
+          style={{ scaleX }}
         />
       </div>
 
-      {/* DESKTOP: Barra flutuante Liquid Glass superior unificada (3 essenciais + 4 diretos) */}
-      <nav
-        aria-label="Navegação Liquid Glass"
-        className="fixed top-4 left-1/2 z-50 hidden max-w-[calc(100vw-32px)] -translate-x-1/2 lg:block"
-      >
-        <div className="liquid-glass relative flex items-center gap-1 rounded-full p-1.5">
+      {/* DESKTOP: Cápsula Liquid Glass flutuante centrada no topo */}
+      <header className="fixed top-4 left-1/2 z-50 hidden w-auto max-w-[calc(100vw-32px)] -translate-x-1/2 lg:block">
+        <nav
+          aria-label="Navegação principal"
+          className="liquid-glass relative flex items-center gap-2 rounded-full px-2.5 py-1.5"
+        >
+          <button
+            type="button"
+            onClick={() => handlePageClick('casa')}
+            aria-label="ORLANDO — Voltar ao início"
+            className="flex min-h-[44px] items-center rounded-full px-4 font-serif text-base font-semibold tracking-[0.2em] text-white transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
+          >
+            ORLANDO
+          </button>
+
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
+            className="h-4 w-px bg-white/15 shrink-0"
           />
 
-          <div className="flex items-center gap-1">
-            {essentialItems.map((item) => {
-              const isActive = activePage === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`group relative flex min-h-[40px] items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] transition-all duration-200 active:scale-[0.97] whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'liquid-glass-active text-[#F5F5F5]'
-                      : 'border border-transparent text-[#D4D4D8] hover:bg-white/[0.07] hover:text-[#F5F5F5]'
-                  }`}
-                >
-                  <DestinationIcon id={item.id} active={isActive} />
-                  <span>{item.label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-1 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-[#C8A45D]"
-                    />
-                  )}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-0.5">
+            {HOME_ANCHOR_LINKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleAnchorClick(item.id)}
+                className="min-h-[44px] rounded-full px-3.5 py-2 text-xs font-medium tracking-[0.04em] text-[#A1A1AA] transition-colors duration-200 hover:bg-white/[0.06] hover:text-white whitespace-nowrap shrink-0"
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
           <span
             aria-hidden="true"
-            className="mx-1.5 h-5 w-px bg-white/14 shrink-0"
+            className="h-4 w-px bg-white/15 shrink-0"
           />
 
-          <div className="flex items-center gap-1">
-            {secondaryItems.map((item) => {
-              const isActive = activePage === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`group relative flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-medium tracking-[0.06em] transition-all duration-200 active:scale-[0.97] whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'liquid-glass-active text-[#F5F5F5]'
-                      : 'border border-transparent text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#F5F5F5]'
-                  }`}
-                >
-                  <DestinationIcon id={item.id} active={isActive} />
-                  <span>{item.shortLabel}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-1 left-1/2 h-[2px] w-4 -translate-x-1/2 rounded-full bg-[#C8A45D]"
-                    />
-                  )}
-                </button>
-              );
-            })}
+          <button
+            type="button"
+            onClick={() => handleAnchorClick('contactos')}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-white px-5 py-2 text-xs font-semibold tracking-[0.03em] text-[#050505] transition-transform duration-200 hover:bg-[#F4F4F5] active:scale-[0.98] whitespace-nowrap shrink-0"
+          >
+            <span>Iniciar Projeto</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </nav>
+      </header>
+
+      {/* MOBILE / TABLET: Barra única compacta no topo (<= 10% da viewport) */}
+      <header className="fixed top-3 left-1/2 z-50 w-[calc(100vw-24px)] max-w-[540px] -translate-x-1/2 lg:hidden">
+        <div className="liquid-glass flex items-center justify-between rounded-full px-3 py-1.5">
+          <button
+            type="button"
+            onClick={() => handlePageClick('casa')}
+            className="flex min-h-[44px] items-center rounded-full px-3 font-serif text-sm font-semibold tracking-[0.2em] text-white"
+          >
+            ORLANDO
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleAnchorClick('contactos')}
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#050505] transition-transform active:scale-[0.98] whitespace-nowrap"
+            >
+              <span>Iniciar Projeto</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white transition-colors hover:bg-white/10"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* MOBILE / TABLET: Faixa superior rápida para Projetos, Publicações, Competências e Contactos */}
-      <nav
-        aria-label="Secções complementares"
-        data-no-swipe="true"
-        className="fixed top-2.5 left-1/2 z-40 flex w-[calc(100vw-16px)] max-w-[460px] -translate-x-1/2 items-center justify-center lg:hidden"
-      >
-        <div className="liquid-glass no-scrollbar flex w-full items-center justify-between gap-0.5 overflow-x-auto rounded-full px-1.5 py-1">
-          {secondaryItems.map((item) => {
-            const isActive = activePage === item.id;
-            return (
+      {/* MOBILE DRAWER: Menu fullscreen Liquid Glass */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu de navegação"
+            data-lenis-prevent="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-0 z-40 overflow-y-auto bg-[#050505]/95 backdrop-blur-2xl pt-22 pb-10 px-6 lg:hidden"
+          >
+            <div className="mx-auto flex max-w-md flex-col gap-5">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
+                  Estúdio &amp; Serviços
+                </p>
+                <div className="mt-2.5 flex flex-col divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                  {HOME_ANCHOR_LINKS.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleAnchorClick(item.id)}
+                      className="flex min-h-[48px] items-center justify-between py-2.5 text-left font-serif text-xl font-medium text-white transition-colors hover:text-[#A1A1AA]"
+                    >
+                      <span>{item.label}</span>
+                      <span className="font-mono text-xs text-[#A1A1AA]">
+                        0{idx + 1}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
+                  Páginas do Portfólio
+                </p>
+                <div className="mt-2.5 grid grid-cols-1 gap-2">
+                  {SECONDARY_LINKS.map((link) => {
+                    const isCurrent = activePage === link.id;
+                    return (
+                      <button
+                        key={link.id}
+                        type="button"
+                        onClick={() => handlePageClick(link.id)}
+                        className={`flex min-h-[46px] items-center justify-between rounded-2xl border px-4 text-sm font-medium transition-colors ${
+                          isCurrent
+                            ? 'border-white/35 bg-white/10 text-white'
+                            : 'border-white/10 bg-white/[0.02] text-[#F4F4F5] hover:border-white/25'
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        <ArrowUpRight
+                          className="h-4 w-4 text-[#A1A1AA]"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <button
-                key={item.id}
                 type="button"
-                onClick={() => onNavigate(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`flex min-h-[34px] items-center justify-center gap-1 rounded-full px-1.5 py-1 text-[10px] font-medium transition-all duration-200 whitespace-nowrap shrink-0 sm:gap-1.5 sm:px-3 sm:text-[11px] ${
-                  isActive
-                    ? 'liquid-glass-active text-[#F5F5F5]'
-                    : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
-                }`}
+                onClick={() => handleAnchorClick('contactos')}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#050505]"
               >
-                <DestinationIcon id={item.id} active={isActive} compact />
-                <span>{item.shortLabel}</span>
+                <span>Iniciar Projeto Agora</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* MOBILE / TABLET: Barra inferior iPhone Liquid Glass com os 3 botões essenciais */}
-      <nav
-        aria-label="Navegação Liquid Glass"
-        className="fixed bottom-4 left-1/2 z-50 max-w-[calc(100vw-24px)] -translate-x-1/2 lg:hidden"
-      >
-        <div className="liquid-glass relative flex items-center gap-0.5 rounded-full p-1 sm:gap-1.5 sm:p-1.5">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
-          />
-
-          {essentialItems.map((item) => {
-            const isActive = activePage === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onNavigate(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`group relative flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[10px] font-semibold tracking-[0.08em] transition-all duration-200 active:scale-[0.97] whitespace-nowrap shrink-0 sm:gap-2 sm:px-5 sm:text-[11px] sm:tracking-[0.12em] ${
-                  isActive
-                    ? 'liquid-glass-active text-[#F5F5F5]'
-                    : 'border border-transparent text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#F5F5F5]'
-                }`}
-              >
-                <DestinationIcon id={item.id} active={isActive} />
-                <span>{item.label}</span>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-1 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-[#C8A45D]"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

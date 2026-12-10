@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { Check, CreditCard } from 'lucide-react';
 import {
   SERVICE_PLANS,
@@ -6,110 +7,95 @@ import {
   type ServiceId,
   type ServicePlanTier,
 } from '../data/portfolioData';
+import { computeCascadeDelay } from '../utils/smoothScrollLogic';
 import {
   handleGlassPointerLeave,
   handleGlassPointerMove,
 } from '../utils/useGlassSheen';
+import { inferNicheLoopVariant } from '../utils/nicheMediaLogic';
 import { PayPayCheckoutModal } from './PayPayCheckoutModal';
-import { ResilientImage } from './ResilientImage';
+import { SCROLL_VIEWPORT_CONFIG, ScrollReveal } from './ScrollReveal';
+import { MediaShowcase } from './visuals/MediaShowcase';
 
 interface ServicesPlansSectionProps {
   whatsappNumber: string | null | undefined;
+  selectedServiceId?: ServiceId;
+  onSelectServiceId?: (serviceId: ServiceId) => void;
 }
 
 export function ServicesPlansSection({
   whatsappNumber,
+  selectedServiceId,
+  onSelectServiceId,
 }: ServicesPlansSectionProps) {
-  const [activeServiceId, setActiveServiceId] =
+  const [internalServiceId, setInternalServiceId] =
     useState<ServiceId>('identidade-visual');
+  const [activeTierIndex, setActiveTierIndex] = useState<number>(2);
   const [checkoutSelection, setCheckoutSelection] = useState<{
     service: ServiceCatalogItem;
     plan: ServicePlanTier;
   } | null>(null);
 
+  const mobileTrackRef = useRef<HTMLDivElement | null>(null);
+
+  const activeServiceId = selectedServiceId ?? internalServiceId;
+  const setActiveServiceId = (next: ServiceId) => {
+    setInternalServiceId(next);
+    onSelectServiceId?.(next);
+  };
+
   const activeService =
     SERVICE_PLANS.find((item) => item.id === activeServiceId) ??
     SERVICE_PLANS[0];
 
+  const handleJumpToTier = (tierIdx: number) => {
+    setActiveTierIndex(tierIdx);
+    const track = mobileTrackRef.current;
+    if (!track) return;
+    const card = track.children[tierIdx] as HTMLElement | undefined;
+    card?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  };
+
   return (
     <section
-      id="servicos-planos"
-      aria-labelledby="servicos-planos-titulo"
+      id="planos"
+      aria-labelledby="planos-titulo"
       data-no-swipe="true"
-      className="border-t border-white/10 bg-[#070709] py-20 lg:py-28"
+      className="border-t border-white/[0.08] bg-[#0B0B0D] py-24 lg:py-32"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <ScrollReveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
-              Serviços &amp; Planos Exclusivos
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
+              Investimento Transparente
             </p>
             <h2
-              id="servicos-planos-titulo"
-              className="mt-3 font-serif text-3xl font-semibold leading-tight text-[#F5F5F5] sm:text-4xl lg:text-[2.65rem]"
+              id="planos-titulo"
+              className="font-display-section mt-4 font-serif font-medium tracking-[-0.015em] text-white"
             >
-              Escolha o serviço e o plano ideal para a sua marca.
+              Planos claros para cada momento da tua marca.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
-              Soluções organizadas em 4 frentes estratégicas com planos claros a partir de 15.000 Kz, pagamento rápido por PayPay (Entidade 10116) e acompanhamento direto no WhatsApp.
+              Seleciona a área de atuação para comparar os 4 níveis de entrega
+              — desde peças essenciais a sistemas digitais completos, com
+              adesão rápida via PayPay.
             </p>
           </div>
 
-          <p className="text-xs font-medium text-[#C8A45D]">
-            {activeService.title} · Desde {activeService.startingPrice}
+          <p className="font-mono text-xs tabular-nums text-[#F4F4F5]">
+            {activeService.shortTitle} · Desde {activeService.startingPrice}
           </p>
-        </div>
+        </ScrollReveal>
 
-        {/* Cartões visuais dos 4 Serviços (com miniatura real + seleção direta) */}
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICE_PLANS.map((service, index) => {
-            const active = service.id === activeService.id;
-            return (
-              <button
-                key={service.id}
-                type="button"
-                onClick={() => setActiveServiceId(service.id)}
-                aria-pressed={active}
-                onPointerMove={handleGlassPointerMove}
-                onPointerLeave={handleGlassPointerLeave}
-                className={`liquid-glass-card group flex flex-col overflow-hidden rounded-2xl text-left transition-all duration-200 hover:-translate-y-0.5 ${
-                  active
-                    ? 'border-[#C8A45D]/70 shadow-[0_18px_42px_-14px_rgba(200,164,93,0.28)]'
-                    : 'opacity-85 hover:opacity-100'
-                }`}
-              >
-                <ResilientImage
-                  src={service.imageUrl}
-                  alt={service.imageAlt}
-                  fallbackTitle={service.shortTitle}
-                  fallbackCategory={`0${index + 1}`}
-                  aspectClassName="aspect-[16/9]"
-                  className="border-b border-white/10"
-                  imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                />
-                <div className="flex flex-1 flex-col justify-between p-4">
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-medium tracking-[0.12em] text-[#C8A45D]">
-                      0{index + 1}.
-                    </span>
-                    <span className="tabular-nums text-[#D4D4D8]">
-                      Desde {service.startingPrice}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 font-serif text-lg font-semibold leading-snug text-[#F5F5F5]">
-                    {service.title}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Barra rápida de navegação entre os 4 Serviços */}
+        {/* Seletor das 4 áreas de serviço */}
         <div
           role="tablist"
-          aria-label="Selecionar serviço"
-          className="liquid-glass-card no-scrollbar mt-6 flex items-center gap-1.5 overflow-x-auto rounded-full p-1.5"
+          aria-label="Selecionar especialidade de serviço"
+          className="no-scrollbar mt-12 flex items-center gap-1.5 overflow-x-auto rounded-full border border-white/12 bg-white/[0.03] p-1.5"
         >
           {SERVICE_PLANS.map((service) => {
             const active = service.id === activeService.id;
@@ -120,10 +106,10 @@ export function ServicesPlansSection({
                 type="button"
                 aria-selected={active}
                 onClick={() => setActiveServiceId(service.id)}
-                className={`min-h-[42px] flex-1 rounded-full border px-4 py-2 text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 ${
+                className={`min-h-[44px] flex-1 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 ${
                   active
-                    ? 'liquid-glass-active text-[#F5F5F5]'
-                    : 'border-transparent text-[#A1A1AA] hover:text-[#F5F5F5]'
+                    ? 'bg-white text-[#050505]'
+                    : 'text-[#A1A1AA] hover:text-white'
                 }`}
               >
                 {service.shortTitle}
@@ -132,113 +118,130 @@ export function ServicesPlansSection({
           })}
         </div>
 
-        {/* Faixa de apresentação visual do serviço ativo */}
-        <div className="liquid-glass-card mt-8 flex flex-col gap-5 overflow-hidden rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="flex items-center gap-4 sm:gap-5">
-            <ResilientImage
-              src={activeService.imageUrl}
+        {/* Cartão resumo editorial da especialidade selecionada */}
+        <div className="liquid-glass mt-8 flex flex-col gap-6 overflow-hidden rounded-[24px] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-5 sm:flex-row sm:items-center">
+            <MediaShowcase
+              videoUrl={activeService.videoUrl}
+              posterUrl={activeService.imageUrl}
+              variant={inferNicheLoopVariant(activeService.id)}
               alt={activeService.imageAlt}
-              fallbackTitle={activeService.shortTitle}
-              aspectClassName="aspect-[4/3]"
-              className="w-24 shrink-0 rounded-2xl border border-white/12 sm:w-32"
+              aspectClassName="aspect-[16/10] sm:aspect-[4/3]"
+              widthClassName="w-full sm:w-36 md:w-40"
+              className="shrink-0 rounded-2xl"
             />
-            <div>
-              <p className="text-[11px] font-medium tracking-[0.16em] text-[#C8A45D]">
-                SERVIÇO SELECIONADO
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A1A1AA]">
+                Especialidade Ativa
               </p>
-              <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F5F5F5] sm:text-3xl">
+              <h3 className="mt-1.5 font-serif text-2xl font-medium text-white sm:text-3xl">
                 {activeService.title}
               </h3>
-              <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
+              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
                 {activeService.subtitle}
               </p>
             </div>
           </div>
 
-          <div className="shrink-0 text-left sm:text-right">
-            <p className="text-[11px] text-[#8A8A93]">Investimento inicial</p>
-            <p className="mt-0.5 font-serif text-2xl font-semibold tabular-nums text-[#E5C67D]">
+          <div className="shrink-0 border-t border-white/[0.08] pt-4 text-left sm:border-t-0 sm:pt-0 sm:text-right">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A1A1AA]">
+              Base Inicial
+            </p>
+            <p className="mt-1 font-mono text-2xl font-medium tabular-nums text-white">
               {activeService.startingPrice}
             </p>
           </div>
         </div>
 
-        {/* 4 Planos: Básico, Médio, Premium e Plus */}
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {activeService.plans.map((plan) => {
+        {/* Atalho rápido de comparação no telemóvel (Básico / Médio / Premium / Plus) */}
+        <div
+          aria-label="Comparar níveis no telemóvel"
+          className="mt-6 flex items-center justify-between gap-2 sm:hidden"
+        >
+          {activeService.plans.map((plan, idx) => (
+            <button
+              key={plan.id}
+              type="button"
+              onClick={() => handleJumpToTier(idx)}
+              className={`min-h-[40px] flex-1 rounded-full border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                activeTierIndex === idx
+                  ? 'border-white/50 bg-white/15 text-white'
+                  : 'border-white/12 bg-white/[0.02] text-[#A1A1AA]'
+              }`}
+            >
+              {plan.name}
+            </button>
+          ))}
+        </div>
+
+        {/* 4 Planos: carrossel horizontal snap no mobile + grelha de 4 colunas no desktop */}
+        <div
+          ref={mobileTrackRef}
+          className="no-scrollbar -mx-6 mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4"
+        >
+          {activeService.plans.map((plan, planIdx) => {
             const isRecommended = Boolean(plan.recommended);
             return (
-              <article
+              <motion.article
                 key={`${activeService.id}-${plan.id}`}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={SCROLL_VIEWPORT_CONFIG}
+                transition={{
+                  duration: 0.56,
+                  delay: computeCascadeDelay(planIdx, 4, 0.08),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
                 onPointerMove={handleGlassPointerMove}
                 onPointerLeave={handleGlassPointerLeave}
-                className={`liquid-glass-card flex flex-col justify-between overflow-hidden rounded-3xl p-6 ${
+                className={`liquid-glass-card liquid-glass-hover flex min-w-[82vw] max-w-[330px] snap-center shrink-0 flex-col justify-between overflow-hidden rounded-[24px] p-6 sm:min-w-0 sm:max-w-none ${
                   isRecommended
-                    ? 'border-[#C8A45D]/50 shadow-[0_20px_50px_-14px_rgba(200,164,93,0.2)]'
+                    ? 'border-white/55 bg-white/[0.04] shadow-[0_24px_60px_-18px_rgba(255,255,255,0.16)]'
                     : ''
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold tracking-[0.14em] text-[#C8A45D]">
-                      {plan.name.toUpperCase()}
+                    <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#F4F4F5]">
+                      {plan.name}
                     </span>
                     {isRecommended && (
-                      <span className="text-[11px] font-medium text-[#E5C67D]">
-                        Mais procurado
+                      <span className="liquid-glass rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.06em] text-white">
+                        Mais Escolhido
                       </span>
                     )}
                   </div>
 
-                  <p className="mt-3 font-serif text-3xl font-semibold tabular-nums text-[#F5F5F5]">
+                  <p className="mt-5 font-mono text-3xl font-medium tabular-nums tracking-tight text-white">
                     {plan.priceLabel}
                   </p>
 
-                  <div className="mt-4 flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[0.02] p-2.5">
-                    <ResilientImage
-                      src={activeService.imageUrl}
-                      alt={`${activeService.shortTitle} — Plano ${plan.name}`}
-                      fallbackTitle={plan.name}
-                      aspectClassName="aspect-square"
-                      className="h-12 w-12 shrink-0 rounded-xl border border-white/10"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-medium text-[#F5F5F5]">
-                        {activeService.shortTitle}
-                      </p>
-                      <p className="truncate text-[11px] text-[#8A8A93]">
-                        Plano {plan.name} · PayPay
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex items-start gap-2.5 border-t border-white/10 pt-4 text-xs leading-relaxed text-[#D4D4D8]">
+                  <div className="mt-6 flex items-start gap-2.5 border-t border-white/[0.08] pt-5 text-xs leading-[1.65] text-[#F4F4F5]">
                     <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#C8A45D]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-white"
                       aria-hidden="true"
                     />
                     <span>{plan.deliverables}</span>
                   </div>
                 </div>
 
-                <div className="mt-6 pt-2">
+                <div className="mt-8 pt-2">
                   <button
                     type="button"
                     onClick={() =>
                       setCheckoutSelection({ service: activeService, plan })
                     }
-                    className={`liquid-glass-button inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap ${
-                      isRecommended ? 'border-[#C8A45D]/55' : ''
+                    className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold transition-all duration-200 active:scale-[0.98] whitespace-nowrap ${
+                      isRecommended
+                        ? 'bg-white text-[#050505] hover:bg-[#F4F4F5]'
+                        : 'liquid-glass-button text-white'
                     }`}
                   >
-                    <CreditCard
-                      className="h-3.5 w-3.5 shrink-0 text-[#C8A45D]"
-                      aria-hidden="true"
-                    />
-                    <span>Pagar / Aderir com PayPay</span>
+                    <CreditCard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Aderir via PayPay</span>
                   </button>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

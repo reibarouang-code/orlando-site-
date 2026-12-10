@@ -1,23 +1,22 @@
 import { ArrowUpRight, Lock, Mail } from 'lucide-react';
 import {
-  NAV_DESTINATIONS,
   type ContactInfoConfig,
   type PageId,
   type SiteIdentityConfig,
 } from '../data/portfolioData';
-import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/portfolioLogic';
+import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  resolveEffectiveWhatsAppNumber,
+} from '../utils/portfolioLogic';
+import type { HomeAnchorId } from './Navbar';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FooterProps {
   identity: SiteIdentityConfig;
   contact: ContactInfoConfig;
   onNavigate: (page: PageId) => void;
-  onScrollToSection?: (
-    sectionId:
-      | 'servicos-planos'
-      | 'estudos-de-caso'
-      | 'parcerias-patrocinios'
-  ) => void;
+  onScrollToAnchor: (anchor: HomeAnchorId) => void;
   onOpenAdmin: () => void;
 }
 
@@ -25,114 +24,149 @@ export function Footer({
   identity,
   contact,
   onNavigate,
-  onScrollToSection,
+  onScrollToAnchor,
   onOpenAdmin,
 }: FooterProps) {
+  const effectiveWhatsApp = resolveEffectiveWhatsAppNumber(
+    contact.whatsappNumber
+  );
   const whatsappUrl = buildWhatsAppUrl(
-    contact.whatsappNumber,
+    effectiveWhatsApp,
     contact.whatsappDefaultMessage
   );
   const mailtoUrl = buildMailtoUrl(contact.professionalEmail);
 
   return (
-    <footer className="border-t border-white/10 bg-[#050505] pt-14 pb-28 lg:pb-14">
+    <footer className="border-t border-white/[0.08] bg-[#050505] py-16">
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-12 md:flex-row md:items-end">
           <div>
-            <p className="font-serif text-2xl font-semibold tracking-wider text-[#F5F5F5]">
-              {identity.name}.
+            <p className="font-serif text-2xl font-medium tracking-[0.14em] text-white">
+              {identity.name}
             </p>
-            <p className="mt-1 text-xs font-medium tracking-[0.2em] text-[#C8A45D]">
+            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
               {identity.descriptor}
             </p>
-            <p className="mt-4 font-serif text-lg italic text-[#D4D4D8]">
+            <p className="mt-5 font-serif text-lg italic text-[#F4F4F5]">
               “{identity.footerQuote}”
             </p>
           </div>
 
-          <div className="flex flex-col items-start gap-4 md:items-end">
+          <div className="flex flex-col items-start gap-5 md:items-end">
             <nav
-              aria-label="Links do rodapé"
-              className="flex flex-wrap gap-5 text-xs text-[#A1A1AA]"
+              aria-label="Navegação do rodapé"
+              className="flex flex-wrap gap-x-6 gap-y-2.5 text-xs text-[#A1A1AA]"
             >
-              {NAV_DESTINATIONS.map((dest) => (
-                <button
-                  key={dest.id}
-                  type="button"
-                  onClick={() => onNavigate(dest.id)}
-                  className="transition-colors hover:text-[#F5F5F5]"
-                >
-                  {dest.shortLabel}
-                </button>
-              ))}
-              {onScrollToSection && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => onScrollToSection('servicos-planos')}
-                    className="text-[#C8A45D] transition-colors hover:text-[#F5F5F5]"
-                  >
-                    Serviços
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onScrollToSection('parcerias-patrocinios')}
-                    className="text-[#C8A45D] transition-colors hover:text-[#F5F5F5]"
-                  >
-                    Parcerias
-                  </button>
-                </>
-              )}
+              <button
+                type="button"
+                onClick={() => onScrollToAnchor('servicos')}
+                className="transition-colors hover:text-white"
+              >
+                Serviços
+              </button>
+              <button
+                type="button"
+                onClick={() => onScrollToAnchor('portfolio')}
+                className="transition-colors hover:text-white"
+              >
+                Portfólio
+              </button>
+              <button
+                type="button"
+                onClick={() => onScrollToAnchor('processo')}
+                className="transition-colors hover:text-white"
+              >
+                Processo
+              </button>
+              <button
+                type="button"
+                onClick={() => onScrollToAnchor('planos')}
+                className="transition-colors hover:text-white"
+              >
+                Planos
+              </button>
+              <button
+                type="button"
+                onClick={() => onScrollToAnchor('faq')}
+                className="transition-colors hover:text-white"
+              >
+                FAQ
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('sobre')}
+                className="transition-colors hover:text-white"
+              >
+                Sobre
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('contactos')}
+                className="transition-colors hover:text-white"
+              >
+                Contactos
+              </button>
             </nav>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-[#D4D4D8]">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#F4F4F5]">
               <a
                 href={contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C8A45D]"
+                className="inline-flex items-center gap-1.5 transition-opacity hover:opacity-75"
               >
                 <span>Instagram: {contact.instagramHandle}</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
               </a>
 
-              {whatsappUrl && contact.whatsappNumber && (
+              {whatsappUrl && (
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C8A45D]"
+                  className="inline-flex items-center gap-1.5 transition-opacity hover:opacity-75"
                 >
-                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
-                  <span>{contact.whatsappNumber}</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  <WhatsAppIcon className="h-3.5 w-3.5 text-white" />
+                  <span className="font-mono">{effectiveWhatsApp}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
                 </a>
               )}
 
               {mailtoUrl && contact.professionalEmail && (
                 <a
                   href={mailtoUrl}
-                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C8A45D]"
+                  className="inline-flex items-center gap-1.5 transition-opacity hover:opacity-75"
                 >
-                  <Mail className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
-                  <span>{contact.professionalEmail}</span>
+                  <Mail className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                  <span className="font-mono">{contact.professionalEmail}</span>
                 </a>
               )}
             </div>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-3 border-t border-white/8 pt-6 text-xs text-[#71717A] sm:flex-row sm:items-center">
-          <p>© 2026 {identity.name}. Todos os direitos reservados.</p>
-          <div className="flex items-center gap-4">
-            <span>{identity.location}</span>
+        <div className="mt-12 flex flex-col justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#A1A1AA] sm:flex-row sm:items-center">
+          <p>© 2026 ORLANDO | DIGITAL CREATIVE. Todos os direitos reservados.</p>
+
+          <div className="flex flex-wrap items-center gap-5">
+            <a
+              href="/privacidade"
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate('privacidade');
+              }}
+              className="transition-colors hover:text-white"
+            >
+              Política de Privacidade
+            </a>
+
             <a
               href="/admin"
               onClick={(event) => {
                 event.preventDefault();
                 onOpenAdmin();
               }}
-              className="inline-flex items-center gap-1 text-[#71717A] transition-colors hover:text-[#C8A45D]"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
             >
               <Lock className="h-3 w-3" aria-hidden="true" />
               <span>Admin</span>

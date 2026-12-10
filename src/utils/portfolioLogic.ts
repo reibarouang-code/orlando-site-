@@ -13,6 +13,7 @@ import {
   type SkillDomain,
   type SocialChannelConfig,
 } from '../data/portfolioData';
+import { sanitizeVideoUrl } from './nicheMediaLogic';
 
 export interface ContactFormValues {
   name: string;
@@ -63,6 +64,13 @@ export function resolvePageFromLocation(
   order: PageId[]
 ): PageId {
   const cleanHash = hash.replace(/^#/, '').trim().toLowerCase() as PageId;
+  if (
+    cleanHash === 'privacidade' ||
+    (cleanHash as string) === 'privacy' ||
+    (cleanHash as string) === 'politica-de-privacidade'
+  ) {
+    return 'privacidade';
+  }
   if (order.includes(cleanHash)) {
     return cleanHash;
   }
@@ -75,10 +83,16 @@ export function resolvePageFromLocation(
     biblioteca: 'publicacoes',
     contacto: 'contactos',
     contact: 'contactos',
+    privacidade: 'privacidade',
+    privacy: 'privacidade',
+    'politica-de-privacidade': 'privacidade',
   };
 
-  if (cleanPath in pathAliases && order.includes(pathAliases[cleanPath])) {
-    return pathAliases[cleanPath];
+  if (cleanPath in pathAliases) {
+    const mapped = pathAliases[cleanPath];
+    if (mapped === 'privacidade' || order.includes(mapped)) {
+      return mapped;
+    }
   }
 
   if (order.includes(cleanPath as PageId)) {
@@ -462,6 +476,9 @@ export function mapSiteItemsToCaseStudies(
       priceOrValue: item.priceOrValue,
       imageUrl: sanitizeMediaUrl(item.imageUrl),
       imageAlt: item.imageAlt || item.title,
+      ...(sanitizeVideoUrl(item.videoUrl)
+        ? { videoUrl: sanitizeVideoUrl(item.videoUrl) }
+        : {}),
       isDemo: false,
     };
   });

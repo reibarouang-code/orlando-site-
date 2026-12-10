@@ -17,6 +17,7 @@ export type SiteItemRow = {
   price_or_value: string | null;
   image_url: string | null;
   image_alt: string | null;
+  video_url?: string | null;
   cta_label: string;
   cta_url: string | null;
 };
@@ -30,6 +31,7 @@ export type SiteItemInsert = {
   price_or_value?: string | null;
   image_url?: string | null;
   image_alt?: string | null;
+  video_url?: string | null;
   cta_label?: string;
   cta_url?: string | null;
 };

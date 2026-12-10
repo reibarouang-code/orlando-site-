@@ -52,23 +52,23 @@ export function ProfileSection({
   return (
     <section
       aria-labelledby="perfil-titulo"
-      className="bg-[#050505] pt-24 pb-16 lg:pt-28 lg:pb-24"
+      className="bg-[#050505] pt-28 pb-16 lg:pt-32 lg:pb-24"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
+            <p className="font-mono text-xs font-medium tracking-[0.22em] text-[#A1A1AA]">
               Perfil Profissional
             </p>
             <h1
               id="perfil-titulo"
-              className="mt-4 font-serif text-4xl font-semibold leading-tight text-[#F5F5F5] sm:text-5xl"
+              className="mt-4 font-serif text-4xl font-medium leading-tight text-white sm:text-5xl"
             >
               Identidade profissional, direção criativa e propósito.
             </h1>
           </div>
 
-          <p className="text-xs text-[#8A8A93]">
+          <p className="font-mono text-xs text-[#A1A1AA]">
             {identity.name} · {identity.descriptor} · {identity.location}
           </p>
         </div>
@@ -78,7 +78,7 @@ export function ProfileSection({
           <div
             onPointerMove={handleGlassPointerMove}
             onPointerLeave={handleGlassPointerLeave}
-            className="liquid-glass-card overflow-hidden rounded-3xl p-4 sm:p-5 lg:col-span-4"
+            className="liquid-glass-card overflow-hidden rounded-[24px] p-4 sm:p-5 lg:col-span-4"
           >
             <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#0A0A0A]">
               {portraitUrl ? (
@@ -90,26 +90,26 @@ export function ProfileSection({
                 />
               ) : (
                 <div className="flex h-full flex-col items-center justify-between p-6 text-center">
-                  <div className="flex w-full items-center justify-between text-[11px] tracking-[0.18em] text-[#8A8A93]">
+                  <div className="flex w-full items-center justify-between text-[11px] tracking-[0.18em] text-[#A1A1AA]">
                     <span>PERFIL</span>
-                    <span className="text-[#C8A45D]">{identity.location}</span>
+                    <span className="text-white">{identity.location}</span>
                   </div>
                   <div className="my-auto">
                     <UserCheck
-                      className="mx-auto h-10 w-10 text-[#C8A45D]/80"
+                      className="mx-auto h-10 w-10 text-white/80"
                       aria-hidden="true"
                     />
-                    <p className="mt-4 font-serif text-xl text-[#F5F5F5]">
+                    <p className="mt-4 font-serif text-xl text-white">
                       {identity.brand}
                     </p>
-                    <p className="mt-2 text-xs leading-relaxed text-[#8A8A93]">
+                    <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
                       Espaço sincronizado com a fotografia original configurada na página inicial.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onNavigate('casa')}
-                    className="text-xs font-medium text-[#C8A45D] underline underline-offset-4 hover:text-[#E2C587]"
+                    className="text-xs font-medium text-white underline underline-offset-4 hover:opacity-75"
                   >
                     Carregar pré-visualização na Casa
                   </button>
@@ -124,25 +124,25 @@ export function ProfileSection({
             className="liquid-glass-card flex flex-col justify-between rounded-3xl p-7 sm:p-9 lg:col-span-8"
           >
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-5">
                 <div className="flex items-center gap-3">
-                  <UserCheck className="h-5 w-5 text-[#C8A45D]" aria-hidden="true" />
-                  <h2 className="text-lg font-semibold text-[#F5F5F5]">
+                  <UserCheck className="h-5 w-5 text-white" aria-hidden="true" />
+                  <h2 className="text-lg font-semibold text-white">
                     Apresentação &amp; Identidade Profissional
                   </h2>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs text-[#A1A1AA]">
-                  <MapPin className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                  <MapPin className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                   <span>{identity.location}</span>
                 </span>
               </div>
 
-              <p className="mt-6 text-base leading-relaxed text-[#D4D4D8] sm:text-lg">
+              <p className="mt-6 text-base leading-relaxed text-[#F4F4F5] sm:text-lg">
                 {PROFILE_DATA.summary}
               </p>
 
-              <div className="mt-6 border-t border-white/8 pt-6">
-                <div className="flex items-center gap-2 text-xs font-medium text-[#C8A45D]">
+              <div className="mt-6 border-t border-white/[0.08] pt-6">
+                <div className="flex items-center gap-2 font-mono text-xs font-medium text-white">
                   <Milestone className="h-4 w-4" aria-hidden="true" />
                   <span>Percurso</span>
                 </div>
@@ -183,16 +183,16 @@ export function ProfileSection({
             className="liquid-glass-card rounded-3xl p-7"
           >
             <div className="flex items-center gap-2.5">
-              <Compass className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-              <h3 className="text-base font-semibold text-[#F5F5F5]">
+              <Compass className="h-4 w-4 text-white" aria-hidden="true" />
+              <h3 className="text-base font-semibold text-white">
                 Áreas de Atuação
               </h3>
             </div>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#D4D4D8]">
+            <ul className="mt-4 space-y-2.5 text-sm text-[#F4F4F5]">
               {PROFILE_DATA.areasOfAction.map((area) => (
                 <li
                   key={area}
-                  className="border-b border-white/6 pb-2.5 last:border-none last:pb-0"
+                  className="border-b border-white/[0.06] pb-2.5 last:border-none last:pb-0"
                 >
                   {area}
                 </li>
@@ -206,8 +206,8 @@ export function ProfileSection({
             className="liquid-glass-card rounded-3xl p-7"
           >
             <div className="flex items-center gap-2.5">
-              <Layers className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-              <h3 className="text-base font-semibold text-[#F5F5F5]">
+              <Layers className="h-4 w-4 text-white" aria-hidden="true" />
+              <h3 className="text-base font-semibold text-white">
                 Competências &amp; Interesses
               </h3>
             </div>
@@ -233,8 +233,8 @@ export function ProfileSection({
             className="liquid-glass-card rounded-3xl p-7"
           >
             <div className="flex items-center gap-2.5">
-              <Globe className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-              <h3 className="text-base font-semibold text-[#F5F5F5]">
+              <Globe className="h-4 w-4 text-white" aria-hidden="true" />
+              <h3 className="text-base font-semibold text-white">
                 Objetivos
               </h3>
             </div>
@@ -245,7 +245,7 @@ export function ProfileSection({
               <button
                 type="button"
                 onClick={() => onNavigate('sobre')}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C8A45D] transition-colors hover:text-[#E2C587]"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-white transition-opacity hover:opacity-75"
               >
                 <span>Aprofundar identidade intelectual em Sobre Mim</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -260,8 +260,8 @@ export function ProfileSection({
           >
             <div>
               <div className="flex items-center gap-2.5">
-                <Instagram className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
-                <h3 className="text-base font-semibold text-[#F5F5F5]">
+                <Instagram className="h-4 w-4 text-white" aria-hidden="true" />
+                <h3 className="text-base font-semibold text-white">
                   Contactos &amp; Redes Oficiais
                 </h3>
               </div>
@@ -275,9 +275,9 @@ export function ProfileSection({
                 href={contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
+                className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-white"
               >
-                <Instagram className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                <Instagram className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
                 <span>{contact.instagramHandle}</span>
               </a>
 
@@ -286,9 +286,9 @@ export function ProfileSection({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
+                  className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-white"
                 >
-                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
+                  <WhatsAppIcon className="h-3.5 w-3.5 text-white" />
                   <span>Falar no WhatsApp</span>
                 </a>
               )}
@@ -296,9 +296,9 @@ export function ProfileSection({
               {mailtoUrl && (
                 <a
                   href={mailtoUrl}
-                  className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
+                  className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-white"
                 >
-                  <Mail className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                  <Mail className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
                   <span>E-mail</span>
                 </a>
               )}
@@ -309,7 +309,7 @@ export function ProfileSection({
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
+                  className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-white"
                 >
                   <span>{social.label}</span>
                 </a>
@@ -318,7 +318,7 @@ export function ProfileSection({
               <button
                 type="button"
                 onClick={() => onNavigate('contactos')}
-                className="inline-flex min-h-[42px] items-center rounded-full border border-white/14 px-4 py-2 text-xs font-medium text-[#D4D4D8] transition-colors hover:border-[#C8A45D]/60 hover:text-[#F5F5F5]"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-white/14 px-4 py-2 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-white/50 hover:text-white"
               >
                 Abrir página de Contactos
               </button>

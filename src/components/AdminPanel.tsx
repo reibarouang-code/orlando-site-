@@ -53,6 +53,7 @@ import {
   sanitizeMediaUrl,
   validatePortraitFile,
 } from '../utils/portfolioLogic';
+import { sanitizeVideoUrl } from '../utils/nicheMediaLogic';
 
 interface AdminPanelProps {
   content: PortfolioContentState;
@@ -110,7 +111,7 @@ function readImageAsDataUrl(
 }
 
 const INPUT_CLASS =
-  'mt-1.5 w-full rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] placeholder:text-[#71717A] focus:border-[#C8A45D] focus:outline-none';
+  'mt-1.5 w-full rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] placeholder:text-[#71717A] focus:border-white focus:outline-none';
 
 export function AdminPanel({
   content,
@@ -376,7 +377,7 @@ export function AdminPanel({
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#050505] px-4 text-[#F5F5F5]">
         <div className="liquid-glass flex items-center gap-3 rounded-full px-6 py-3.5 text-sm text-[#D4D4D8]">
           <Loader2
-            className="h-4 w-4 animate-spin text-[#C8A45D]"
+            className="h-4 w-4 animate-spin text-white"
             aria-hidden="true"
           />
           <span>A verificar sessão no Supabase...</span>
@@ -393,7 +394,7 @@ export function AdminPanel({
       <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#050505] px-4 py-12 text-[#F5F5F5]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(200,164,93,0.12)_0%,transparent_70%)] blur-3xl"
+          className="pointer-events-none absolute top-0 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.06)_0%,transparent_70%)] blur-3xl"
         />
 
         <div className="relative w-full max-w-md">
@@ -401,24 +402,24 @@ export function AdminPanel({
             <button
               type="button"
               onClick={onExitAdmin}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[#D4D4D8] transition-colors hover:border-[#C8A45D]/50 hover:text-[#F5F5F5]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[#D4D4D8] transition-colors hover:border-white/50 hover:text-white"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+              <ArrowLeft className="h-3.5 w-3.5 text-white" aria-hidden="true" />
               <span>Voltar ao site</span>
             </button>
 
-            <span className="text-[11px] font-medium tracking-[0.2em] text-[#C8A45D]">
+            <span className="font-mono text-[11px] font-medium tracking-[0.2em] text-[#A1A1AA]">
               ADMINISTRAÇÃO
             </span>
           </div>
 
           <div className="liquid-glass rounded-3xl p-6 sm:p-8">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#C8A45D]/40 bg-[#C8A45D]/12 text-[#C8A45D]">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.08] text-white">
                 <Lock className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h1 className="font-serif text-2xl font-semibold text-[#F5F5F5]">
+                <h1 className="font-serif text-2xl font-medium text-white">
                   Painel de Administração
                 </h1>
                 <p className="text-xs text-[#A1A1AA]">
@@ -434,7 +435,7 @@ export function AdminPanel({
             {!isSupabaseConfigured && (
               <div
                 role="status"
-                className="mt-4 rounded-2xl border border-[#C8A45D]/35 bg-[#C8A45D]/10 px-4 py-3 text-xs leading-relaxed text-[#E5C67D]"
+                className="mt-4 rounded-2xl border border-white/20 bg-white/[0.06] px-4 py-3 text-xs leading-relaxed text-[#F4F4F5]"
               >
                 Variáveis <code className="font-mono">VITE_SUPABASE_URL</code> e{' '}
                 <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> não
@@ -485,13 +486,13 @@ export function AdminPanel({
                       if (loginError) setLoginError(null);
                     }}
                     placeholder="Introduza a senha"
-                    className="w-full rounded-xl border border-white/14 bg-[#0B0B0D] py-2.5 pr-11 pl-3.5 text-sm text-[#F5F5F5] placeholder:text-[#71717A] focus:border-[#C8A45D] focus:outline-none"
+                    className="w-full rounded-xl border border-white/14 bg-[#0B0B0D] py-2.5 pr-11 pl-3.5 text-sm text-[#F5F5F5] placeholder:text-[#71717A] focus:border-white focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                    className="absolute inset-y-0 right-1 flex w-9 items-center justify-center text-[#8A8A93] transition-colors hover:text-[#F5F5F5]"
+                    className="absolute inset-y-0 right-1 flex w-9 items-center justify-center text-[#8A8A93] transition-colors hover:text-white"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -514,11 +515,11 @@ export function AdminPanel({
               <button
                 type="submit"
                 disabled={isSigningIn}
-                className="liquid-glass-button inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-[#F5F5F5] disabled:opacity-60"
+                className="liquid-glass-button inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white disabled:opacity-60"
               >
                 {isSigningIn && (
                   <Loader2
-                    className="h-4 w-4 animate-spin text-[#C8A45D]"
+                    className="h-4 w-4 animate-spin text-white"
                     aria-hidden="true"
                   />
                 )}
@@ -575,14 +576,14 @@ export function AdminPanel({
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#050505]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#C8A45D]/40 bg-[#C8A45D]/12 text-[#C8A45D]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-white/[0.08] text-white">
               <Lock className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <p className="font-serif text-lg font-semibold leading-tight text-[#F5F5F5]">
-                ORLANDO <span className="text-[#C8A45D]">Admin</span>
+              <p className="font-serif text-lg font-medium leading-tight text-white">
+                ORLANDO <span className="text-[#A1A1AA]">Admin</span>
               </p>
-              <p className="text-[11px] text-[#8A8A93]">
+              <p className="text-[11px] text-[#A1A1AA]">
                 Sessão ativa: {session.user.email ?? 'Administrador'}
               </p>
             </div>
@@ -592,9 +593,9 @@ export function AdminPanel({
             <button
               type="button"
               onClick={onExitAdmin}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[#D4D4D8] transition-colors hover:border-[#C8A45D]/60 hover:text-[#F5F5F5]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[#D4D4D8] transition-colors hover:border-white/50 hover:text-white"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+              <ArrowLeft className="h-3.5 w-3.5 text-white" aria-hidden="true" />
               <span>Ver site</span>
             </button>
 
@@ -607,7 +608,7 @@ export function AdminPanel({
                   label: 'configurações padrão',
                 })
               }
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-white/25 hover:text-[#F5F5F5]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-white/25 hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Repor padrão</span>
@@ -628,7 +629,7 @@ export function AdminPanel({
       <main className="mx-auto max-w-[1200px] px-4 pt-8 sm:px-6 lg:px-8">
         {isLoadingContent && (
           <div className="mb-5 flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs text-[#A1A1AA]">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C8A45D]" aria-hidden="true" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-white" aria-hidden="true" />
             <span>A sincronizar dados com o Supabase...</span>
           </div>
         )}
@@ -657,17 +658,17 @@ export function AdminPanel({
           <div
             role="status"
             aria-live="polite"
-            className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-[#C8A45D]/45 bg-[#C8A45D]/12 px-4 py-3 text-sm text-[#F5F5F5]"
+            className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-white/30 bg-white/[0.08] px-4 py-3 text-sm text-white"
           >
             <div className="flex items-center gap-2.5">
-              <Check className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+              <Check className="h-4 w-4 text-white" aria-hidden="true" />
               <span>{feedback}</span>
             </div>
             <button
               type="button"
               onClick={() => setFeedback(null)}
               aria-label="Fechar aviso"
-              className="text-[#A1A1AA] hover:text-[#F5F5F5]"
+              className="text-[#A1A1AA] hover:text-white"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -700,11 +701,11 @@ export function AdminPanel({
                 }}
                 className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-all ${
                   active
-                    ? 'liquid-glass-active text-[#F5F5F5]'
-                    : 'border border-white/12 bg-white/[0.03] text-[#A1A1AA] hover:border-white/25 hover:text-[#F5F5F5]'
+                    ? 'liquid-glass-active text-white'
+                    : 'border border-white/12 bg-white/[0.03] text-[#A1A1AA] hover:border-white/25 hover:text-white'
                 }`}
               >
-                <span className={active ? 'text-[#C8A45D]' : ''}>
+                <span className={active ? 'text-white' : ''}>
                   {tab.icon}
                 </span>
                 <span>{tab.label}</span>
@@ -739,13 +740,14 @@ export function AdminPanel({
                     priceOrValue: null,
                     imageUrl: null,
                     imageAlt: '',
+                    videoUrl: null,
                     ctaLabel: 'Saber mais',
                     ctaUrl: null,
                   });
                 }}
                 className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
               >
-                <Plus className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                <Plus className="h-4 w-4 text-white" aria-hidden="true" />
                 <span>Adicionar item</span>
               </button>
             </div>
@@ -780,11 +782,11 @@ export function AdminPanel({
                       <div className="flex flex-1 flex-col justify-between p-5">
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-medium tracking-[0.14em] text-[#C8A45D]">
+                            <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#A1A1AA]">
                               {item.sectionLabel}
                             </span>
                             {item.priceOrValue && (
-                              <span className="rounded-full border border-[#C8A45D]/40 bg-[#C8A45D]/10 px-2.5 py-0.5 text-xs text-[#E5C67D]">
+                              <span className="rounded-full border border-white/25 bg-white/[0.06] px-2.5 py-0.5 text-xs text-[#F4F4F5]">
                                 {item.priceOrValue}
                               </span>
                             )}
@@ -804,9 +806,9 @@ export function AdminPanel({
                               setEditingCustom({ ...item });
                             }}
                             aria-label={`Editar "${item.title}"`}
-                            className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F5] hover:border-[#C8A45D]/60"
+                            className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F5] hover:border-white/50"
                           >
-                            <Pencil className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                            <Pencil className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                             <span>Editar</span>
                           </button>
                           <button
@@ -867,6 +869,7 @@ export function AdminPanel({
                     focusAreas: ['Design Digital'],
                     imageUrl: null,
                     imageAlt: '',
+                    videoUrl: null,
                     gallery: [],
                     externalUrl: null,
                     linkLabel: 'Explorar projeto',
@@ -874,7 +877,7 @@ export function AdminPanel({
                 }}
                 className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
               >
-                <Plus className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                <Plus className="h-4 w-4 text-white" aria-hidden="true" />
                 <span>Adicionar projeto</span>
               </button>
             </div>
@@ -898,12 +901,12 @@ export function AdminPanel({
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#C8A45D]">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#A1A1AA]">
                         <span>{project.index}</span>
                         <span aria-hidden="true">·</span>
                         <span>{project.category}</span>
                         {project.priceOrValue && (
-                          <span className="rounded-full border border-[#C8A45D]/40 bg-[#C8A45D]/10 px-2 py-0.5 text-[10px] text-[#E5C67D]">
+                          <span className="rounded-full border border-white/25 bg-white/[0.06] px-2 py-0.5 text-[10px] text-[#F4F4F5]">
                             {project.priceOrValue}
                           </span>
                         )}
@@ -925,9 +928,9 @@ export function AdminPanel({
                         setEditingProject({ ...project });
                       }}
                       aria-label={`Editar projeto "${project.title}"`}
-                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F5] hover:border-[#C8A45D]/60"
+                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F5] hover:border-white/50"
                     >
-                      <Pencil className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                      <Pencil className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                       <span>Editar</span>
                     </button>
                     <button
@@ -988,7 +991,7 @@ export function AdminPanel({
                 }}
                 className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
               >
-                <Plus className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                <Plus className="h-4 w-4 text-white" aria-hidden="true" />
                 <span>Adicionar publicação</span>
               </button>
             </div>
@@ -1000,7 +1003,7 @@ export function AdminPanel({
                   className="liquid-glass-card flex flex-col justify-between rounded-3xl p-5"
                 >
                   <div>
-                    <p className="text-[11px] font-medium text-[#C8A45D]">
+                    <p className="font-mono text-[11px] font-medium text-[#A1A1AA]">
                       {pub.index} · {pub.category} · {pub.formatLabel}
                     </p>
                     <h3 className="mt-1.5 font-serif text-xl font-semibold text-[#F5F5F5]">
@@ -1019,9 +1022,9 @@ export function AdminPanel({
                         setEditingPublication({ ...pub });
                       }}
                       aria-label={`Editar publicação "${pub.title}"`}
-                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F5] hover:border-[#C8A45D]/60"
+                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F5] hover:border-white/50"
                     >
-                      <Pencil className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                      <Pencil className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                       <span>Editar</span>
                     </button>
                     <button
@@ -1077,7 +1080,7 @@ export function AdminPanel({
                 }
                 className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
               >
-                <Plus className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                <Plus className="h-4 w-4 text-white" aria-hidden="true" />
                 <span>Adicionar competência</span>
               </button>
             </div>
@@ -1089,7 +1092,7 @@ export function AdminPanel({
                   className="liquid-glass-card flex flex-col justify-between rounded-3xl p-5"
                 >
                   <div>
-                    <p className="text-[11px] font-medium text-[#C8A45D]">
+                    <p className="font-mono text-[11px] font-medium text-[#A1A1AA]">
                       {skill.index} · {skill.category}
                     </p>
                     <h3 className="mt-1.5 font-serif text-xl font-semibold text-[#F5F5F5]">
@@ -1110,9 +1113,9 @@ export function AdminPanel({
                         })
                       }
                       aria-label={`Editar competência "${skill.title}"`}
-                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F5] hover:border-[#C8A45D]/60"
+                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F5] hover:border-white/50"
                     >
-                      <Pencil className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                      <Pencil className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                       <span>Editar</span>
                     </button>
                     <button
@@ -1312,7 +1315,7 @@ export function AdminPanel({
                 </div>
 
                 <div className="border-t border-white/10 pt-5">
-                  <p className="text-xs font-medium text-[#C8A45D]">
+                  <p className="text-xs font-medium text-[#D4D4D8]">
                     Redes sociais adicionais (deixe em branco para ocultar)
                   </p>
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -1351,7 +1354,7 @@ export function AdminPanel({
                     type="submit"
                     className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-[#F5F5F5]"
                   >
-                    <Save className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                    <Save className="h-4 w-4 text-white" aria-hidden="true" />
                     <span>Guardar contactos</span>
                   </button>
                 </div>
@@ -1546,10 +1549,10 @@ export function AdminPanel({
                         }))
                       }
                       placeholder="https://... ou /assets/..."
-                      className="min-w-[220px] flex-1 rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#C8A45D] focus:outline-none"
+                      className="min-w-[220px] flex-1 rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-white focus:outline-none"
                     />
-                    <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-white/14 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-[#C8A45D]/60 hover:text-[#F5F5F5]">
-                      <ImagePlus className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                    <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-white/14 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-white/50 hover:text-[#F5F5F5]">
+                      <ImagePlus className="h-4 w-4 text-white" aria-hidden="true" />
                       <span>Carregar imagem</span>
                       <input
                         type="file"
@@ -1588,7 +1591,7 @@ export function AdminPanel({
                     type="submit"
                     className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-[#F5F5F5]"
                   >
-                    <Save className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                    <Save className="h-4 w-4 text-white" aria-hidden="true" />
                     <span>Guardar identidade</span>
                   </button>
                 </div>
@@ -1652,6 +1655,7 @@ export function AdminPanel({
                   imageUrl: sanitizeMediaUrl(editingCustom.imageUrl),
                   imageAlt:
                     editingCustom.imageAlt.trim() || editingCustom.title.trim(),
+                  videoUrl: sanitizeVideoUrl(editingCustom.videoUrl),
                   ctaLabel: editingCustom.ctaLabel.trim() || 'Saber mais',
                   ctaUrl: sanitizeExternalLinkUrl(editingCustom.ctaUrl),
                 };
@@ -1787,10 +1791,10 @@ export function AdminPanel({
                       })
                     }
                     placeholder="https://... (opcional)"
-                    className="min-w-[180px] flex-1 rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#C8A45D] focus:outline-none"
+                    className="min-w-[180px] flex-1 rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-white focus:outline-none"
                   />
-                  <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-[#C8A45D]/60">
-                    <ImagePlus className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                  <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-white/50">
+                    <ImagePlus className="h-4 w-4 text-white" aria-hidden="true" />
                     <span>Upload</span>
                     <input
                       type="file"
@@ -1813,6 +1817,28 @@ export function AdminPanel({
                     />
                   </label>
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="custom-video-url"
+                  className="block text-xs font-medium text-[#D4D4D8]"
+                >
+                  Vídeo ultra-leve (.webm / .mp4, 100KB–2MB) — opcional
+                </label>
+                <input
+                  id="custom-video-url"
+                  type="text"
+                  value={editingCustom.videoUrl ?? ''}
+                  onChange={(e) =>
+                    setEditingCustom({
+                      ...editingCustom,
+                      videoUrl: e.target.value || null,
+                    })
+                  }
+                  placeholder="https://.../loop.webm ou /videos/demo.mp4 (vazio = animação em código)"
+                  className={INPUT_CLASS}
+                />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1877,7 +1903,7 @@ export function AdminPanel({
                   type="submit"
                   className="liquid-glass-button inline-flex items-center gap-2 rounded-full px-6 py-2 text-xs font-medium text-[#F5F5F5]"
                 >
-                  <Save className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                  <Save className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                   <span>Guardar item</span>
                 </button>
               </div>
@@ -1947,6 +1973,7 @@ export function AdminPanel({
                   imageUrl: cleanImg,
                   imageAlt:
                     editingProject.imageAlt.trim() || editingProject.title.trim(),
+                  videoUrl: sanitizeVideoUrl(editingProject.videoUrl),
                   gallery: cleanImg
                     ? editingProject.gallery.length > 0
                       ? editingProject.gallery.map((g, i) =>
@@ -2143,10 +2170,10 @@ export function AdminPanel({
                       })
                     }
                     placeholder="https://..."
-                    className="min-w-[180px] flex-1 rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#C8A45D] focus:outline-none"
+                    className="min-w-[180px] flex-1 rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-white focus:outline-none"
                   />
-                  <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-[#C8A45D]/60">
-                    <ImagePlus className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                  <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-white/50">
+                    <ImagePlus className="h-4 w-4 text-white" aria-hidden="true" />
                     <span>Upload</span>
                     <input
                       type="file"
@@ -2169,6 +2196,28 @@ export function AdminPanel({
                     />
                   </label>
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="proj-video-url"
+                  className="block text-xs font-medium text-[#D4D4D8]"
+                >
+                  Vídeo ultra-leve (.webm / .mp4, 100KB–2MB) — opcional
+                </label>
+                <input
+                  id="proj-video-url"
+                  type="text"
+                  value={editingProject.videoUrl ?? ''}
+                  onChange={(e) =>
+                    setEditingProject({
+                      ...editingProject,
+                      videoUrl: e.target.value || null,
+                    })
+                  }
+                  placeholder="https://.../loop.webm ou /videos/demo.mp4 (vazio = animação em código)"
+                  className={INPUT_CLASS}
+                />
               </div>
 
               <div>
@@ -2211,7 +2260,7 @@ export function AdminPanel({
                   type="submit"
                   className="liquid-glass-button inline-flex items-center gap-2 rounded-full px-6 py-2 text-xs font-medium text-[#F5F5F5]"
                 >
-                  <Save className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                  <Save className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                   <span>Guardar projeto</span>
                 </button>
               </div>
@@ -2423,10 +2472,10 @@ export function AdminPanel({
                         coverImageUrl: e.target.value || null,
                       })
                     }
-                    className="min-w-[180px] flex-1 rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#C8A45D] focus:outline-none"
+                    className="min-w-[180px] flex-1 rounded-xl border border-white/14 bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-white focus:outline-none"
                   />
-                  <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-[#C8A45D]/60">
-                    <ImagePlus className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                  <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-white/50">
+                    <ImagePlus className="h-4 w-4 text-white" aria-hidden="true" />
                     <span>Upload</span>
                     <input
                       type="file"
@@ -2469,7 +2518,7 @@ export function AdminPanel({
                   type="submit"
                   className="liquid-glass-button inline-flex items-center gap-2 rounded-full px-6 py-2 text-xs font-medium text-[#F5F5F5]"
                 >
-                  <Save className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                  <Save className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                   <span>Guardar publicação</span>
                 </button>
               </div>
@@ -2699,7 +2748,7 @@ export function AdminPanel({
                   type="submit"
                   className="liquid-glass-button inline-flex items-center gap-2 rounded-full px-6 py-2 text-xs font-medium text-[#F5F5F5]"
                 >
-                  <Save className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                  <Save className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                   <span>Guardar</span>
                 </button>
               </div>

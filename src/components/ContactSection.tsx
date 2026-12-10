@@ -40,7 +40,7 @@ const INITIAL_VALUES: ContactFormValues = {
 };
 
 function SocialIcon({ id }: { id: SocialPlatformId }) {
-  const cls = 'h-4 w-4 text-[#C8A45D]';
+  const cls = 'h-4 w-4 text-white';
   switch (id) {
     case 'linkedin':
       return <Linkedin className={cls} aria-hidden="true" />;
@@ -130,18 +130,18 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
   return (
     <section
       aria-labelledby="contacto-titulo"
-      className="bg-[#050505] pt-24 pb-16 lg:pt-28 lg:pb-24"
+      className="bg-[#050505] pt-28 pb-16 lg:pt-32 lg:pb-24"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
           <div className="flex flex-col justify-between lg:col-span-5">
             <div>
-              <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
+              <p className="font-mono text-xs font-medium tracking-[0.22em] text-[#A1A1AA]">
                 Contactos Oficiais
               </p>
               <h1
                 id="contacto-titulo"
-                className="mt-4 font-serif text-4xl font-semibold leading-tight text-[#F5F5F5] sm:text-5xl"
+                className="mt-4 font-serif text-4xl font-medium leading-tight text-white sm:text-5xl"
               >
                 Vamos construir ideias em conjunto.
               </h1>
@@ -159,13 +159,13 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04]">
                       <Instagram
-                        className="h-5 w-5 text-[#C8A45D]"
+                        className="h-5 w-5 text-white"
                         aria-hidden="true"
                       />
                     </div>
                     <div>
-                      <p className="text-xs text-[#8A8A93]">Instagram</p>
-                      <p className="text-base font-semibold text-[#F5F5F5]">
+                      <p className="text-xs text-[#A1A1AA]">Instagram</p>
+                      <p className="text-base font-semibold text-white">
                         {contact.instagramHandle}
                       </p>
                     </div>
@@ -176,21 +176,21 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                       href={contact.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="liquid-glass-button inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                      className="liquid-glass-button inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                     >
                       <span>Visitar Instagram</span>
-                      <ArrowUpRight className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                      <ArrowUpRight className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
                     </a>
 
                     <button
                       type="button"
                       onClick={() => handleCopy('ig', contact.instagramHandle)}
                       aria-label="Copiar utilizador do Instagram"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-[#D4D4D8] transition-colors hover:border-[#C8A45D]/60 hover:text-[#F5F5F5]"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-[#F4F4F5] transition-colors hover:border-white/50 hover:text-white"
                     >
                       {copiedKey === 'ig' ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                          <Check className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                           <span>Copiado</span>
                         </>
                       ) : (
@@ -211,7 +211,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs text-[#8A8A93]">WhatsApp direto</p>
+                      <p className="text-xs text-[#A1A1AA]">WhatsApp direto</p>
                       {contact.whatsappNumber && (
                         <button
                           type="button"
@@ -219,11 +219,11 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                             handleCopy('wa', contact.whatsappNumber!)
                           }
                           aria-label="Copiar número do WhatsApp"
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-[#C8A45D]"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-white"
                         >
                           {copiedKey === 'wa' ? (
                             <>
-                              <Check className="h-3 w-3 text-[#C8A45D]" aria-hidden="true" />
+                              <Check className="h-3 w-3 text-white" aria-hidden="true" />
                               <span>Copiado</span>
                             </>
                           ) : (
@@ -235,7 +235,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                         </button>
                       )}
                     </div>
-                    <p className="mt-1 text-base font-semibold text-[#F5F5F5]">
+                    <p className="mt-1 font-mono text-base font-semibold text-white">
                       {contact.whatsappNumber ?? contact.whatsappPlaceholder}
                     </p>
                     <div className="mt-3">
@@ -244,19 +244,19 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                           href={whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="liquid-glass-button inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border-[#25D366]/35 px-5 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#25D366]/70 active:scale-[0.98]"
+                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#050505] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F4F4F5] active:scale-[0.98]"
                         >
-                          <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                          <WhatsAppIcon className="h-4 w-4 text-[#050505]" />
                           <span>Falar no WhatsApp</span>
-                          <ArrowUpRight className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </a>
                       ) : (
                         <button
                           type="button"
                           onClick={handleUnconfiguredWhatsApp}
-                          className="liquid-glass-button inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
+                          className="liquid-glass-button inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-white"
                         >
-                          <WhatsAppIcon className="h-4 w-4 text-[#C8A45D]" />
+                          <WhatsAppIcon className="h-4 w-4 text-white" />
                           <span>Falar no WhatsApp</span>
                         </button>
                       )}
@@ -265,7 +265,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
 
                   <div className="border-t border-white/10 pt-4">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs text-[#8A8A93]">E-mail oficial</p>
+                      <p className="text-xs text-[#A1A1AA]">E-mail oficial</p>
                       {contact.professionalEmail && (
                         <button
                           type="button"
@@ -273,11 +273,11 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                             handleCopy('email', contact.professionalEmail!)
                           }
                           aria-label="Copiar endereço de e-mail"
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-[#C8A45D]"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-white"
                         >
                           {copiedKey === 'email' ? (
                             <>
-                              <Check className="h-3 w-3 text-[#C8A45D]" aria-hidden="true" />
+                              <Check className="h-3 w-3 text-white" aria-hidden="true" />
                               <span>Copiado</span>
                             </>
                           ) : (
@@ -289,7 +289,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                         </button>
                       )}
                     </div>
-                    <p className="mt-1 break-all text-sm font-semibold text-[#F5F5F5]">
+                    <p className="mt-1 break-all font-mono text-sm font-semibold text-white">
                       {contact.professionalEmail ??
                         contact.professionalEmailPlaceholder}
                     </p>
@@ -297,19 +297,19 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                       {mailtoUrl ? (
                         <a
                           href={mailtoUrl}
-                          className="liquid-glass-button inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                          className="liquid-glass-button inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                         >
-                          <Mail className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                          <Mail className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
                           <span>Enviar e-mail</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                          <ArrowUpRight className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
                         </a>
                       ) : (
                         <button
                           type="button"
                           onClick={handleUnconfiguredEmail}
-                          className="liquid-glass-button inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5]"
+                          className="liquid-glass-button inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-white"
                         >
-                          <Mail className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                          <Mail className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
                           <span>E-mail profissional</span>
                         </button>
                       )}
@@ -320,7 +320,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                     <p
                       role="status"
                       aria-live="polite"
-                      className="border-t border-white/8 pt-3 text-xs leading-relaxed text-[#C8A45D]"
+                      className="border-t border-white/[0.08] pt-3 text-xs leading-relaxed text-[#F4F4F5]"
                     >
                       {channelNotice}
                     </p>
@@ -330,7 +330,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                 {/* LinkedIn, GitHub e TikTok renderizados apenas quando tiverem link confirmado */}
                 {confirmedSocials.length > 0 && (
                   <div className="liquid-glass-card rounded-3xl p-6">
-                    <p className="text-xs font-medium text-[#8A8A93]">
+                    <p className="text-xs font-medium text-[#A1A1AA]">
                       Outras redes confirmadas
                     </p>
                     <div className="mt-4 flex flex-wrap gap-3">
@@ -340,11 +340,11 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                           href={social.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5"
+                          className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-white transition-all duration-200 hover:-translate-y-0.5"
                         >
                           <SocialIcon id={social.id} />
                           <span>{social.label}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                          <ArrowUpRight className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
                         </a>
                       ))}
                     </div>
@@ -366,16 +366,16 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
             >
               {submittedData ? (
                 <div role="status" aria-live="polite" className="py-6">
-                  <div className="flex items-center gap-3 text-[#C8A45D]">
+                  <div className="flex items-center gap-3 text-white">
                     <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-                    <h2 className="font-serif text-2xl font-semibold text-[#F5F5F5]">
+                    <h2 className="font-serif text-2xl font-medium text-white">
                       Mensagem registada com sucesso
                     </h2>
                   </div>
 
                   <p className="mt-4 text-sm leading-relaxed text-[#A1A1AA]">
                     Obrigado, {submittedData.name}. A sua mensagem sobre{' '}
-                    <span className="text-[#F5F5F5]">
+                    <span className="text-white">
                       “{submittedData.subject}”
                     </span>{' '}
                     foi validada. Para contacto imediato, utilize o WhatsApp ou o Instagram{' '}
@@ -383,7 +383,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                       href={contact.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#C8A45D] underline underline-offset-4 hover:text-[#E2C587]"
+                      className="text-white underline underline-offset-4 hover:opacity-75"
                     >
                       {contact.instagramHandle}
                     </a>
@@ -404,7 +404,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="mt-7 inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-6 py-2.5 text-sm font-medium text-[#F5F5F5] transition-colors hover:border-[#C8A45D]/70 hover:text-[#C8A45D]"
+                    className="mt-7 inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:border-white/60"
                   >
                     Enviar nova mensagem
                   </button>
@@ -439,7 +439,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                           errors.name ? 'contact-name-error' : undefined
                         }
                         placeholder="O seu nome"
-                        className="mt-2 w-full rounded-xl border border-white/12 bg-[#090909]/85 px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-[#62626B] transition-colors focus:border-[#C8A45D] focus:outline-none"
+                        className="mt-2 w-full rounded-xl border border-white/12 bg-[#090909]/85 px-4 py-3 text-sm text-white placeholder:text-[#62626B] transition-colors focus:border-white focus:outline-none"
                       />
                       {errors.name && (
                         <p
@@ -473,7 +473,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                           errors.email ? 'contact-email-error' : undefined
                         }
                         placeholder="seu@email.com"
-                        className="mt-2 w-full rounded-xl border border-white/12 bg-[#090909]/85 px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-[#62626B] transition-colors focus:border-[#C8A45D] focus:outline-none"
+                        className="mt-2 w-full rounded-xl border border-white/12 bg-[#090909]/85 px-4 py-3 text-sm text-white placeholder:text-[#62626B] transition-colors focus:border-white focus:outline-none"
                       />
                       {errors.email && (
                         <p
@@ -507,7 +507,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                         errors.subject ? 'contact-subject-error' : undefined
                       }
                       placeholder="Ex.: Colaboração, projeto ou conversa"
-                      className="mt-2 w-full rounded-xl border border-white/12 bg-[#090909]/85 px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-[#62626B] transition-colors focus:border-[#C8A45D] focus:outline-none"
+                      className="mt-2 w-full rounded-xl border border-white/12 bg-[#090909]/85 px-4 py-3 text-sm text-white placeholder:text-[#62626B] transition-colors focus:border-white focus:outline-none"
                     />
                     {errors.subject && (
                       <p
@@ -540,7 +540,7 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                         errors.message ? 'contact-message-error' : undefined
                       }
                       placeholder="Partilhe a sua ideia ou proposta..."
-                      className="mt-2 w-full resize-y rounded-xl border border-white/12 bg-[#090909]/85 px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-[#62626B] transition-colors focus:border-[#C8A45D] focus:outline-none"
+                      className="mt-2 w-full resize-y rounded-xl border border-white/12 bg-[#090909]/85 px-4 py-3 text-sm text-white placeholder:text-[#62626B] transition-colors focus:border-white focus:outline-none"
                     />
                     {errors.message && (
                       <p
@@ -556,10 +556,10 @@ export function ContactSection({ contact, socials }: ContactSectionProps) {
                   <div className="pt-2">
                     <button
                       type="submit"
-                      className="liquid-glass-button inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto"
+                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-semibold text-[#050505] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F4F4F5] active:scale-[0.98] sm:w-auto"
                     >
                       <span>Enviar mensagem</span>
-                      <Send className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                      <Send className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </form>

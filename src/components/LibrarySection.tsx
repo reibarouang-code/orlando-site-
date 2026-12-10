@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { PublicationItem } from '../data/portfolioData';
 import {
   filterPublicationsByCategory,
   getPublicationCategories,
 } from '../utils/portfolioLogic';
+import { computeCascadeDelay } from '../utils/smoothScrollLogic';
 import {
   handleGlassPointerLeave,
   handleGlassPointerMove,
 } from '../utils/useGlassSheen';
+import { SCROLL_VIEWPORT_CONFIG } from './ScrollReveal';
 
 interface LibrarySectionProps {
   publications: PublicationItem[];
@@ -50,17 +53,17 @@ export function LibrarySection({ publications }: LibrarySectionProps) {
   return (
     <section
       aria-labelledby="biblioteca-titulo"
-      className="bg-[#050505] pt-24 pb-16 lg:pt-28 lg:pb-24"
+      className="bg-[#050505] pt-28 pb-16 lg:pt-32 lg:pb-24"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
+            <p className="font-mono text-xs font-medium tracking-[0.22em] text-[#A1A1AA]">
               Biblioteca &amp; Publicações
             </p>
             <h1
               id="biblioteca-titulo"
-              className="mt-4 font-serif text-4xl font-semibold leading-tight text-[#F5F5F5] sm:text-5xl"
+              className="mt-4 font-serif text-4xl font-medium leading-tight text-white sm:text-5xl"
             >
               Artigos, reflexões e investigações intelectuais.
             </h1>
@@ -99,8 +102,16 @@ export function LibrarySection({ publications }: LibrarySectionProps) {
         {/* Lista editorial de publicações */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
           {visiblePublications.map((pub, idx) => (
-            <article
+            <motion.article
               key={pub.id}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SCROLL_VIEWPORT_CONFIG}
+              transition={{
+                duration: 0.58,
+                delay: computeCascadeDelay(idx, 2, 0.08),
+                ease: [0.22, 1, 0.36, 1],
+              }}
               onPointerMove={handleGlassPointerMove}
               onPointerLeave={handleGlassPointerLeave}
               className={`liquid-glass-card group flex flex-col justify-between overflow-hidden rounded-3xl hover:-translate-y-1 ${
@@ -147,12 +158,12 @@ export function LibrarySection({ publications }: LibrarySectionProps) {
                         </span>
                         {pub.formatLabel}
                       </span>
-                      <span className="tabular-nums text-[#C8A45D]">
+                      <span className="font-mono tabular-nums text-[#F4F4F5]">
                         {pub.index}
                       </span>
                     </div>
 
-                    <h2 className="mt-3 font-serif text-2xl font-semibold leading-snug text-[#F5F5F5] sm:text-3xl">
+                    <h2 className="mt-3 font-serif text-2xl font-medium leading-snug text-white sm:text-3xl">
                       {pub.title}
                     </h2>
 
@@ -165,16 +176,16 @@ export function LibrarySection({ publications }: LibrarySectionProps) {
                     <button
                       type="button"
                       onClick={() => setActivePublication(pub)}
-                      className="liquid-glass-button inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F5F5F5]"
+                      className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-white"
                     >
-                      <BookOpen className="h-4 w-4 text-[#C8A45D]" aria-hidden="true" />
+                      <BookOpen className="h-4 w-4 text-white" aria-hidden="true" />
                       <span>Ler publicação</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#C8A45D]" aria-hidden="true" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>
@@ -190,16 +201,17 @@ export function LibrarySection({ publications }: LibrarySectionProps) {
           onClick={() => setActivePublication(null)}
         >
           <article
+            data-lenis-prevent="true"
             className="liquid-glass max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/12 bg-[#0D0D10]/90 px-6 py-4 backdrop-blur-xl">
-              <p className="text-xs font-medium text-[#C8A45D]">
+              <p className="font-mono text-xs font-medium text-[#A1A1AA]">
                 {activePublication.category}
                 <span className="mx-2 text-white/25" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#D4D4D8]">
+                <span className="text-white">
                   {activePublication.formatLabel}
                 </span>
               </p>
@@ -208,7 +220,7 @@ export function LibrarySection({ publications }: LibrarySectionProps) {
                 type="button"
                 onClick={() => setActivePublication(null)}
                 aria-label="Fechar publicação"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-[#F5F5F5] transition-colors hover:border-[#C8A45D]/70"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition-colors hover:border-white/60"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -228,19 +240,19 @@ export function LibrarySection({ publications }: LibrarySectionProps) {
             <div className="bg-[#0C0C0F]/92 p-6 sm:p-9">
               <h2
                 id="modal-publicacao-titulo"
-                className="font-serif text-3xl font-semibold leading-tight text-[#F5F5F5]"
+                className="font-serif text-3xl font-medium leading-tight text-white"
               >
                 {activePublication.title}
               </h2>
 
-              <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#D4D4D8] sm:text-base">
+              <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#F4F4F5] sm:text-base">
                 {activePublication.bodyParagraphs.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
 
               <div className="mt-7 border-t border-white/10 pt-5">
-                <p className="text-xs font-medium text-[#C8A45D]">
+                <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-white">
                   Questões para reflexão
                 </p>
                 <ul className="mt-3 space-y-2 text-sm text-[#A1A1AA]">
@@ -256,7 +268,7 @@ export function LibrarySection({ publications }: LibrarySectionProps) {
                     <button
                       type="button"
                       onClick={() => stepPublication(-1)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/14 px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-[#C8A45D]/60 hover:text-[#F5F5F5]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/14 px-4 py-2 text-xs font-medium text-[#F4F4F5] hover:border-white/45 hover:text-white"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       <span>Anterior</span>
@@ -264,7 +276,7 @@ export function LibrarySection({ publications }: LibrarySectionProps) {
                     <button
                       type="button"
                       onClick={() => stepPublication(1)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/14 px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-[#C8A45D]/60 hover:text-[#F5F5F5]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/14 px-4 py-2 text-xs font-medium text-[#F4F4F5] hover:border-white/45 hover:text-white"
                     >
                       <span>Seguinte</span>
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />

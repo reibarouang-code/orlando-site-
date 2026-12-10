@@ -17,7 +17,8 @@ export type PageId =
   | 'projetos'
   | 'publicacoes'
   | 'competencias'
-  | 'contactos';
+  | 'contactos'
+  | 'privacidade';
 
 export type ProjectCategory =
   | 'Todos'
@@ -73,6 +74,7 @@ export interface ProjectItem {
   focusAreas: string[];
   imageUrl: string | null;
   imageAlt: string;
+  videoUrl?: string | null;
   gallery: ProjectGalleryMedia[];
   externalUrl: string | null;
   linkLabel: string;
@@ -87,6 +89,7 @@ export interface CustomContentItem {
   priceOrValue: string | null;
   imageUrl: string | null;
   imageAlt: string;
+  videoUrl?: string | null;
   ctaLabel: string;
   ctaUrl: string | null;
 }
@@ -182,22 +185,21 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 export const SITE_IDENTITY: SiteIdentityConfig = {
   name: 'ORLANDO',
   brand: 'ORLANDO | Digital Creative',
-  descriptor: 'DIGITAL CREATIVE.',
-  role: 'Criador Digital & Empreendedor',
-  location: 'Angola',
-  headline:
-    'Design, Sites, Redes Sociais e Automação para Marcas que Querem Vender Mais.',
+  descriptor: 'DIGITAL CREATIVE',
+  role: 'Diretor Criativo & Criador Digital',
+  location: 'Luanda & Remoto',
+  headline: 'Design digital, web e presença social com estética atemporal.',
   subheadline:
-    'Soluções digitais com estética premium, planos claros a partir de 15.000 Kz e execução focada em resultado real.',
-  footerQuote: 'Construindo ideias. Criando possibilidades.',
+    'Direção visual, sites orientados à conversão e gestão estratégica para marcas que procuram rigor, identidade clara e execução direta.',
+  footerQuote: 'Menos ruído, mais intenção e forma.',
   portrait: {
-    /** Fotografia oficial do proprietário */
+    /** Fotografia oficial do proprietário — preservada intacta */
     imageUrl:
       '/assets/aistudio/Gemini_Generated_Image_mj5yjdmj5yjdmj5y_5275b435.jfif',
-    imageAlt: 'Retrato profissional de ORLANDO — Digital Creative',
-    placeholderTitle: 'Fotografia original de ORLANDO',
+    imageAlt: 'Orlando Alfredo — Digital Creative',
+    placeholderTitle: 'Orlando Alfredo',
     placeholderSubtitle:
-      'Espaço preparado para o retrato pessoal do criador. Carregue uma fotografia local para pré-visualização ou configure a imagem oficial.',
+      'Retrato editorial do diretor criativo ORLANDO | DIGITAL CREATIVE.',
   },
 };
 
@@ -311,7 +313,7 @@ export const PROJECTS: ProjectItem[] = [
       {
         url: '/src/assets/images/luxora_gaming_cover_1796473724793.jpg',
         alt: 'Direção visual principal LUXORA GAMING',
-        caption: 'Direção estética principal — contraste escuro e detalhes em dourado discreto.',
+        caption: 'Direção estética principal — contraste escuro e acabamento monocromático discreto.',
       },
       {
         url: '/src/assets/images/studio_glass_detail_1796474568317.jpg',
@@ -667,6 +669,7 @@ export interface ServiceCatalogItem {
   startingPrice: string;
   imageUrl: string;
   imageAlt: string;
+  videoUrl?: string | null;
   plans: ServicePlanTier[];
 }
 
@@ -679,7 +682,7 @@ export const SERVICE_PLANS: ServiceCatalogItem[] = [
       'Posicionamento visual memorável, coerência estética e presença de alto padrão para a sua marca.',
     startingPrice: '15.000 Kz',
     imageUrl: '/src/assets/images/service_branding_thumb_1796586510187.jpg',
-    imageAlt: 'Cartão de identidade visual em dourado escovado sobre pedra escura',
+    imageAlt: 'Cartão de identidade visual em prata escovada sobre pedra escura',
     plans: [
       {
         id: 'basico',
@@ -720,7 +723,7 @@ export const SERVICE_PLANS: ServiceCatalogItem[] = [
       'Interfaces responsivas em padrão internacional, rápidas no telemóvel e orientadas a gerar pedidos no WhatsApp.',
     startingPrice: '15.000 Kz',
     imageUrl: '/src/assets/images/service_websites_thumb_1796586511285.jpg',
-    imageAlt: 'Portátil e smartphone exibindo site moderno em tema escuro e dourado',
+    imageAlt: 'Portátil e smartphone exibindo site moderno em tema escuro monocromático',
     plans: [
       {
         id: 'basico',
@@ -761,7 +764,7 @@ export const SERVICE_PLANS: ServiceCatalogItem[] = [
       'Direção criativa, consistência de publicação e criativos pensados para atrair atenção qualificada e vendas.',
     startingPrice: '15.000 Kz',
     imageUrl: '/src/assets/images/service_social_thumb_1796586510626.jpg',
-    imageAlt: 'Grelha visual de feed de redes sociais em estética escura e dourada',
+    imageAlt: 'Grelha visual de feed de redes sociais em estética escura e platina',
     plans: [
       {
         id: 'basico',
@@ -802,7 +805,7 @@ export const SERVICE_PLANS: ServiceCatalogItem[] = [
       'Atendimento rápido, qualificação automática de clientes e fluxos digitais que trabalham 24 horas pela sua marca.',
     startingPrice: '15.000 Kz',
     imageUrl: '/src/assets/images/service_automation_thumb_1796586511376.jpg',
-    imageAlt: 'Blocos de vidro fumado interligados por linhas douradas representando automação digital',
+    imageAlt: 'Blocos de vidro fumado interligados por linhas de luz prata representando automação digital',
     plans: [
       {
         id: 'basico',
@@ -846,6 +849,7 @@ export interface CaseStudyItem {
   priceOrValue: string | null;
   imageUrl: string | null;
   imageAlt: string;
+  videoUrl?: string | null;
   isDemo?: boolean;
 }
 
@@ -855,12 +859,12 @@ export const DEMO_CASE_STUDIES: CaseStudyItem[] = [
     category: 'Identidade Visual',
     title: 'Identidade & Papelaria Executiva AVA',
     whatWasDone:
-      'Conceção de símbolo minimalista, aplicação em hot-stamping dourado, paleta escura e manual rápido de marca.',
+      'Conceção de símbolo minimalista, aplicação em prata acetinada, paleta escura e manual rápido de marca.',
     result:
       'Posicionamento instantâneo no segmento premium e consistência visual pronta para cartão, perfil e campanhas.',
     priceOrValue: 'A partir de 15.000 Kz',
     imageUrl: '/src/assets/images/service_branding_thumb_1796586510187.jpg',
-    imageAlt: 'Identidade visual com acabamento em ouro escovado sobre pedra grafite',
+    imageAlt: 'Identidade visual com acabamento em prata escovada sobre pedra grafite',
     isDemo: true,
   },
   {
@@ -881,12 +885,12 @@ export const DEMO_CASE_STUDIES: CaseStudyItem[] = [
     category: 'Redes Sociais',
     title: 'Direção Visual de Feed & Campanhas Instagram',
     whatWasDone:
-      'Planeamento estético de grelha mensal, 12+ criativos em estética dark/ouro, legendas persuasivas e organização de destaques.',
+      'Planeamento estético de grelha mensal, 12+ criativos em estética dark minimalista, legendas persuasivas e organização de destaques.',
     result:
       'Perfil coeso com aparência de marca consolidada e aumento consistente nas mensagens recebidas.',
     priceOrValue: 'A partir de 15.000 Kz',
     imageUrl: '/src/assets/images/service_social_thumb_1796586510626.jpg',
-    imageAlt: 'Feed estratégico de Instagram com estética escura e detalhes dourados',
+    imageAlt: 'Feed estratégico de Instagram com estética escura e detalhes em prata',
     isDemo: true,
   },
   {
@@ -907,7 +911,7 @@ export const DEMO_CASE_STUDIES: CaseStudyItem[] = [
     category: 'Branding & Gaming',
     title: 'Direção Criativa & Banners LUXORA GAMING',
     whatWasDone:
-      'Construção de identidade visual gaming em contraste escuro e ouro discreto, capas promocionais e linguagem comunitária.',
+      'Construção de identidade visual gaming em contraste escuro e platina, capas promocionais e linguagem comunitária.',
     result:
       'Marca distinta do visual estridente comum, pronta para torneios, redes sociais e comunidade.',
     priceOrValue: 'A partir de 28.000 Kz',
@@ -970,6 +974,175 @@ export const PARTNERSHIPS_CONTENT = {
   bannerImageUrl: '/src/assets/images/partnerships_banner_visual_1796586511867.jpg',
   bannerImageAlt:
     'Ambiente de estúdio criativo moderno para reuniões de parcerias estratégicas e patrocínios',
+} as const;
+
+export interface EditorialServicePanel {
+  id: 'criacao-sites' | 'design-digital' | 'redes-sociais';
+  romanNumeral: 'I' | 'II' | 'III';
+  variant: 'web' | 'design' | 'social';
+  title: string;
+  description: string;
+  deliverables: string[];
+  linkedServiceId: ServiceId;
+  startingPrice: string;
+  videoUrl?: string | null;
+}
+
+export const STUDIO_SERVICES_SHOWCASE: EditorialServicePanel[] = [
+  {
+    id: 'criacao-sites',
+    romanNumeral: 'I',
+    variant: 'web',
+    title: 'Criação de Sites',
+    description:
+      'Arquitetura web pensada para leitura rápida, tempo de resposta imediato no telemóvel e caminhos claros até ao contacto.',
+    deliverables: [
+      'Design responsivo sob medida (Desktop & Mobile)',
+      'Estrutura editorial limpa e carregamento veloz',
+      'Botões diretos para WhatsApp, PayPay e formulários',
+    ],
+    linkedServiceId: 'criacao-sites',
+    startingPrice: '15.000 Kz',
+  },
+  {
+    id: 'design-digital',
+    romanNumeral: 'II',
+    variant: 'design',
+    title: 'Design Digital',
+    description:
+      'Sistemas visuais sóbrios e identidades que dão peso, coerência e reconhecimento imediato em qualquer ponto de contacto.',
+    deliverables: [
+      'Logótipo, variações e sistema tipográfico',
+      'Direção de arte, paleta e manual rápido de uso',
+      'Peças gráficas para lançamento e papelaria digital',
+    ],
+    linkedServiceId: 'identidade-visual',
+    startingPrice: '15.000 Kz',
+  },
+  {
+    id: 'redes-sociais',
+    romanNumeral: 'III',
+    variant: 'social',
+    title: 'Gestão de Redes Sociais',
+    description:
+      'Curadoria de feed, linguagem visual consistente e calendário pensado para transformar atenção em conversas comerciais.',
+    deliverables: [
+      'Grelha editorial alinhada à identidade da marca',
+      'Criativos gráficos e textos diretos sem ruído',
+      'Organização de destaques, bio e ritmo de publicação',
+    ],
+    linkedServiceId: 'redes-sociais',
+    startingPrice: '15.000 Kz',
+  },
+];
+
+export interface WorkProcessStep {
+  number: string;
+  title: string;
+  summary: string;
+}
+
+export const WORK_PROCESS_STEPS: WorkProcessStep[] = [
+  {
+    number: '01',
+    title: 'Diagnóstico & Direção',
+    summary:
+      'Alinhamos objetivos, posicionamento, referências visuais e prioridades comerciais numa conversa curta e prática antes de abrir qualquer ferramenta.',
+  },
+  {
+    number: '02',
+    title: 'Design & Desenvolvimento',
+    summary:
+      'Construo a direção estética, protótipos e código em etapas transparentes — com espaço para revisões objetivas e decisões fundamentadas.',
+  },
+  {
+    number: '03',
+    title: 'Lançamento & Suporte',
+    summary:
+      'Publicação otimizada em desktop e telemóvel, entrega organizada de ficheiros finais e acompanhamento próximo para garantir que tudo funciona sem atritos.',
+  },
+];
+
+export interface FaqEntry {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqEntry[] = [
+  {
+    id: 'prazos',
+    question: 'Quais são os prazos médios de entrega?',
+    answer:
+      'Peças de identidade visual e packs mensais de redes sociais ficam prontos entre 3 a 7 dias úteis. Sites completos e landing pages variam entre 5 e 14 dias úteis, consoante a complexidade do escopo definido no início.',
+  },
+  {
+    id: 'pagamento',
+    question: 'Como funciona o pagamento via PayPay ou transferência?',
+    answer:
+      'Pode adjudicar diretamente pelo PayPay utilizando a Entidade 10116 e Referência 933239701, ou por transferência bancária acordada no WhatsApp. Projetos maiores podem ser divididos em duas parcelas: 50% no arranque e 50% na entrega.',
+  },
+  {
+    id: 'revisoes',
+    question: 'Quantas revisões estão incluídas?',
+    answer:
+      'Todos os planos incluem rondas de ajustes focadas em afinar proporções, textos e acabamentos. Nos planos Básico e Médio incluímos até 2 rondas estruturadas; nos planos Premium e Plus as revisões acompanham o fecho integral da peça.',
+  },
+  {
+    id: 'materiais',
+    question: 'Preciso já ter logótipo ou textos prontos antes de começar?',
+    answer:
+      'Não necessariamente. Caso ainda não tenha materiais fechados, fazemos um breve levantamento das informações essenciais do teu negócio e estruturamos tanto o enquadramento visual como os textos principais.',
+  },
+  {
+    id: 'suporte',
+    question: 'Como funciona o suporte após a entrega?',
+    answer:
+      'Depois da entrega final, todos os ficheiros editáveis ou acessos ficam nas tuas mãos. Mantenho canal aberto no WhatsApp e por e-mail para esclarecer dúvidas técnicas, pequenas afinações de publicação ou futuras evoluções.',
+  },
+];
+
+export interface PrivacyPolicySection {
+  number: string;
+  title: string;
+  body: string;
+}
+
+export const PRIVACY_POLICY_CONTENT = {
+  title: 'Política de Privacidade & Termos de Uso',
+  lastUpdated: 'Última atualização: Dezembro de 2026',
+  sections: [
+    {
+      number: '1.',
+      title: 'Compromisso com a Privacidade',
+      body: 'A ORLANDO | DIGITAL CREATIVE respeita a privacidade de todos os visitantes, clientes e parceiros do site orlandoalfredo.vercel.app. Esta política explica de forma transparente como as informações são tratadas.',
+    },
+    {
+      number: '2.',
+      title: 'Dados Coletados',
+      body: 'Este portfólio não coleta dados pessoais invasivos automaticamente. Os únicos dados fornecidos são aqueles enviados voluntariamente por ti ao iniciar contacto via WhatsApp (+244 933 239 701), e-mail (orlandoalfredo46@gmail.com), formulários de orçamento ou durante a contratação de serviços.',
+    },
+    {
+      number: '3.',
+      title: 'Finalidade do Uso das Informações',
+      body: 'As informações compartilhadas são utilizadas exclusivamente para: responder a pedidos de orçamento, alinhar escopos de projetos (Design Digital, Criação de Sites e Gestão de Redes Sociais), emitir propostas comerciais e prestar suporte técnico. Nunca vendemos, alugamos ou partilhamos os teus dados com terceiros para fins de marketing.',
+    },
+    {
+      number: '4.',
+      title: 'Pagamentos e Integrações (PayPay e Infraestrutura)',
+      body: 'Os pagamentos realizados através da integração com PayPay ou transferências bancárias seguem os protocolos de segurança das respetivas instituições financeiras; o nosso site não armazena senhas bancárias ou dados sensíveis de cartão. A infraestrutura técnica do site utiliza hospedagem segura na Vercel e banco de dados protegido via Supabase.',
+    },
+    {
+      number: '5.',
+      title: 'Cookies e Armazenamento Local (sessionStorage)',
+      body: 'Utilizamos apenas armazenamento técnico essencial no navegador (sessionStorage) para melhorar a tua experiência de navegação — como evitar que a animação de entrada seja repetida desnecessariamente durante a mesma sessão. Não utilizamos cookies publicitários de rastreamento.',
+    },
+    {
+      number: '6.',
+      title: 'Direitos do Titular e Contacto',
+      body: 'Podes solicitar a qualquer momento a atualização ou exclusão de qualquer informação de contacto que tenhas enviado anteriormente, bastando enviar um e-mail para orlandoalfredo46@gmail.com ou mensagem pelo WhatsApp +244 933 239 701.',
+    },
+  ] as PrivacyPolicySection[],
 } as const;
 
 export function getDefaultPortfolioState(): PortfolioContentState {

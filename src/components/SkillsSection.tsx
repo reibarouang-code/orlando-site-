@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Code2,
   Compass,
@@ -12,14 +13,16 @@ import {
   filterSkillsByCategory,
   getSkillCategories,
 } from '../utils/portfolioLogic';
+import { computeCascadeDelay } from '../utils/smoothScrollLogic';
 import {
   handleGlassPointerLeave,
   handleGlassPointerMove,
 } from '../utils/useGlassSheen';
+import { SCROLL_VIEWPORT_CONFIG } from './ScrollReveal';
 
 function SkillIcon({ iconKey }: { iconKey: SkillIconKey }) {
   const cls =
-    'h-5 w-5 text-[#C8A45D] transition-transform duration-200 group-hover:scale-110';
+    'h-5 w-5 text-white transition-transform duration-200 group-hover:scale-110';
 
   switch (iconKey) {
     case 'design':
@@ -50,17 +53,17 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
   return (
     <section
       aria-labelledby="competencias-titulo"
-      className="bg-[#050505] pt-24 pb-16 lg:pt-28 lg:pb-24"
+      className="bg-[#050505] pt-28 pb-16 lg:pt-32 lg:pb-24"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="text-xs font-medium tracking-[0.22em] text-[#C8A45D]">
+            <p className="font-mono text-xs font-medium tracking-[0.22em] text-[#A1A1AA]">
               Competências &amp; Disciplinas
             </p>
             <h1
               id="competencias-titulo"
-              className="mt-4 font-serif text-4xl font-semibold leading-tight text-[#F5F5F5] sm:text-5xl"
+              className="mt-4 font-serif text-4xl font-medium leading-tight text-white sm:text-5xl"
             >
               Prática criativa, tecnologia e investigação contínua.
             </h1>
@@ -97,9 +100,17 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {visibleSkills.map((skill) => (
-            <article
+          {visibleSkills.map((skill, idx) => (
+            <motion.article
               key={skill.title}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SCROLL_VIEWPORT_CONFIG}
+              transition={{
+                duration: 0.58,
+                delay: computeCascadeDelay(idx, 3, 0.08),
+                ease: [0.22, 1, 0.36, 1],
+              }}
               onPointerMove={handleGlassPointerMove}
               onPointerLeave={handleGlassPointerLeave}
               className="liquid-glass-card group flex flex-col justify-between rounded-3xl p-7 hover:-translate-y-1"
@@ -113,7 +124,7 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
                     <span className="block text-[11px] text-[#8A8A93]">
                       {skill.category}
                     </span>
-                    <span className="text-xs font-medium tabular-nums text-[#C8A45D]">
+                    <span className="font-mono text-xs font-medium tabular-nums text-[#F4F4F5]">
                       {skill.index}
                     </span>
                   </div>
@@ -137,7 +148,7 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
                   {skill.focusMarkers.join(' · ')}
                 </p>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>

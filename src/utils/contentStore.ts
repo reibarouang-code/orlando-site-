@@ -18,6 +18,7 @@ import {
   sanitizeExternalLinkUrl,
   sanitizeMediaUrl,
 } from './portfolioLogic';
+import { sanitizeVideoUrl } from './nicheMediaLogic';
 
 export interface SupabaseFetchResult {
   state: PortfolioContentState;
@@ -86,6 +87,7 @@ function normalizeState(
           ...project,
           index: project.index || String(idx + 1).padStart(2, '0'),
           imageUrl: sanitizeMediaUrl(project.imageUrl),
+          videoUrl: sanitizeVideoUrl(project.videoUrl),
           externalUrl: sanitizeExternalLinkUrl(project.externalUrl),
           gallery: Array.isArray(project.gallery)
             ? project.gallery.map((g) => ({
@@ -120,6 +122,7 @@ function normalizeState(
       ? raw.customItems.map((item) => ({
           ...item,
           imageUrl: sanitizeMediaUrl(item.imageUrl),
+          videoUrl: sanitizeVideoUrl(item.videoUrl),
           ctaUrl: sanitizeExternalLinkUrl(item.ctaUrl),
         }))
       : defaults.customItems,
@@ -162,6 +165,9 @@ export function mapSiteItemRowToCustomItem(
     asNonEmptyString(row.image_url) ?? asNonEmptyString(row.image)
   );
   const imageAlt = asNonEmptyString(row.image_alt) ?? title;
+  const videoUrl = sanitizeVideoUrl(
+    asNonEmptyString(row.video_url) ?? asNonEmptyString(row.video)
+  );
   const ctaLabel = asNonEmptyString(row.cta_label) ?? 'Saber mais';
   const ctaUrl = sanitizeExternalLinkUrl(asNonEmptyString(row.cta_url));
 
@@ -173,6 +179,7 @@ export function mapSiteItemRowToCustomItem(
     priceOrValue,
     imageUrl,
     imageAlt,
+    ...(videoUrl ? { videoUrl } : {}),
     ctaLabel,
     ctaUrl,
   };
@@ -182,6 +189,7 @@ export function mapCustomItemToSiteItemPayload(
   item: Omit<CustomContentItem, 'id'>
 ): SiteItemInsert {
   const title = item.title.trim();
+  const cleanVideoUrl = sanitizeVideoUrl(item.videoUrl);
   return {
     title,
     section_label: item.sectionLabel.trim() || 'Destaque',
@@ -189,6 +197,7 @@ export function mapCustomItemToSiteItemPayload(
     price_or_value: item.priceOrValue?.trim() || null,
     image_url: sanitizeMediaUrl(item.imageUrl),
     image_alt: item.imageAlt.trim() || title,
+    ...(cleanVideoUrl ? { video_url: cleanVideoUrl } : {}),
     cta_label: item.ctaLabel.trim() || 'Saber mais',
     cta_url: sanitizeExternalLinkUrl(item.ctaUrl),
   };
