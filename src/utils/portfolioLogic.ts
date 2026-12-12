@@ -58,24 +58,70 @@ const ALLOWED_IMAGE_TYPES = [
 ];
 const MAX_PORTRAIT_BYTES = 8 * 1024 * 1024; // 8 MB
 
+const DEMO_PAGE_PATHS: Record<string, PageId> = {
+  'demos/estudo-editorial': 'demo-estudo-editorial',
+  'demos/landing-minimal': 'demo-landing-minimal',
+  'demos/social-grid': 'demo-social-grid',
+  'demos/catalogo-luxo': 'demo-catalogo-luxo',
+  'estudo-editorial': 'demo-estudo-editorial',
+  'landing-minimal': 'demo-landing-minimal',
+  'social-grid': 'demo-social-grid',
+  'catalogo-luxo': 'demo-catalogo-luxo',
+};
+
+export function isDemoPage(page: PageId): boolean {
+  return (
+    page === 'demo-estudo-editorial' ||
+    page === 'demo-landing-minimal' ||
+    page === 'demo-social-grid' ||
+    page === 'demo-catalogo-luxo'
+  );
+}
+
+export function getUrlForPage(page: PageId): string {
+  switch (page) {
+    case 'casa':
+      return '/';
+    case 'privacidade':
+      return '/privacidade';
+    case 'demo-estudo-editorial':
+      return '/demos/estudo-editorial';
+    case 'demo-landing-minimal':
+      return '/demos/landing-minimal';
+    case 'demo-social-grid':
+      return '/demos/social-grid';
+    case 'demo-catalogo-luxo':
+      return '/demos/catalogo-luxo';
+    default:
+      return `/#${page}`;
+  }
+}
+
 export function resolvePageFromLocation(
   pathname: string,
   hash: string,
   order: PageId[]
 ): PageId {
-  const cleanHash = hash.replace(/^#/, '').trim().toLowerCase() as PageId;
+  const cleanHash = hash.replace(/^#\/?/, '').trim().toLowerCase();
   if (
     cleanHash === 'privacidade' ||
-    (cleanHash as string) === 'privacy' ||
-    (cleanHash as string) === 'politica-de-privacidade'
+    cleanHash === 'privacy' ||
+    cleanHash === 'politica-de-privacidade'
   ) {
     return 'privacidade';
   }
-  if (order.includes(cleanHash)) {
-    return cleanHash;
+  if (cleanHash in DEMO_PAGE_PATHS) {
+    return DEMO_PAGE_PATHS[cleanHash];
+  }
+  if (order.includes(cleanHash as PageId)) {
+    return cleanHash as PageId;
   }
 
   const cleanPath = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (cleanPath in DEMO_PAGE_PATHS) {
+    return DEMO_PAGE_PATHS[cleanPath];
+  }
+
   const pathAliases: Record<string, PageId> = {
     '': 'casa',
     home: 'casa',
@@ -472,7 +518,7 @@ export function mapSiteItemsToCaseStudies(
       whatWasDone: parsed.whatWasDone,
       result:
         parsed.result ??
-        'Experiência digital estruturada para elevar autoridade e gerar pedidos de orçamento.',
+        'Estrutura editorial pensada para apresentação clara e contacto direto no WhatsApp.',
       priceOrValue: item.priceOrValue,
       imageUrl: sanitizeMediaUrl(item.imageUrl),
       imageAlt: item.imageAlt || item.title,

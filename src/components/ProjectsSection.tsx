@@ -237,6 +237,7 @@ export function ProjectsSection({
           customItems={customItems}
           whatsappNumber={whatsappNumber}
           sectionId="projetos-estudos-caso"
+          onOpenDemo={onNavigate}
         />
       </div>
 

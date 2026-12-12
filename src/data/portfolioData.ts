@@ -18,7 +18,11 @@ export type PageId =
   | 'publicacoes'
   | 'competencias'
   | 'contactos'
-  | 'privacidade';
+  | 'privacidade'
+  | 'demo-estudo-editorial'
+  | 'demo-landing-minimal'
+  | 'demo-social-grid'
+  | 'demo-catalogo-luxo';
 
 export type ProjectCategory =
   | 'Todos'
@@ -186,29 +190,29 @@ export const SITE_IDENTITY: SiteIdentityConfig = {
   name: 'ORLANDO',
   brand: 'ORLANDO | Digital Creative',
   descriptor: 'DIGITAL CREATIVE',
-  role: 'Diretor Criativo & Criador Digital',
-  location: 'Luanda & Remoto',
+  role: 'Diretor Criativo & Designer de Produto',
+  location: 'Kilamba, Angola · Local & Internacional',
   headline: 'Design digital, web e presença social com estética atemporal.',
   subheadline:
-    'Direção visual, sites orientados à conversão e gestão estratégica para marcas que procuram rigor, identidade clara e execução direta.',
+    'Direção visual, desenvolvimento web e sistemas digitais concebidos no Kilamba para marcas em Angola e no estrangeiro que valorizam rigor, clareza e forma.',
   footerQuote: 'Menos ruído, mais intenção e forma.',
   portrait: {
-    /** Fotografia oficial do proprietário — preservada intacta */
+    /** Espaço reservado para fotografia oficial do Orlando Alfredo — preservada intacta */
     imageUrl:
       '/assets/aistudio/Gemini_Generated_Image_mj5yjdmj5yjdmj5y_5275b435.jfif',
     imageAlt: 'Orlando Alfredo — Digital Creative',
     placeholderTitle: 'Orlando Alfredo',
     placeholderSubtitle:
-      'Retrato editorial do diretor criativo ORLANDO | DIGITAL CREATIVE.',
+      'Espaço reservado para fotografia oficial do Orlando Alfredo — Kilamba, Angola.',
   },
 };
 
 export const PROFILE_DATA = {
   name: 'Orlando',
   identity: 'Digital Creative',
-  location: 'Angola',
+  location: 'Kilamba, Angola',
   summary:
-    'Jovem criador digital e empreendedor angolano com foco na conceção de experiências digitais, direção visual e desenvolvimento de projetos independentes. Encaro o design, o código e o pensamento estratégico como instrumentos complementares para transformar ideias em realidade.',
+    'Criador digital e designer de interfaces baseado no Kilamba, Angola, com atuação local e internacional. Encaro o design editorial, a engenharia frontend e o pensamento estratégico como instrumentos complementares para transformar ideias em experiências digitais sólidas.',
   journey:
     'Trajeto construído através da prática independente, investigação contínua e experimentação direta — articulando criação visual, desenvolvimento web, comunidades digitais e escrita reflexiva.',
   areasOfAction: [
@@ -236,12 +240,42 @@ export const PROFILE_DATA = {
     'Comunicação',
   ],
   objectives:
-    'Consolidar uma marca pessoal e criativa de referência internacional a partir de Angola, lançar produtos e iniciativas digitais com propósito real e colaborar com pessoas que valorizem rigor intelectual e qualidade estética.',
+    'Consolidar um estúdio criativo independente de referência internacional a partir do Kilamba, Angola, lançar produtos digitais com propósito real e colaborar com marcas que valorizem rigor intelectual e qualidade estética.',
 };
 
+export const MANIFESTO_CONTENT = {
+  kicker: 'Manifesto & Direção Criativa',
+  title: 'Simplicidade que permanece quando o ruído passa.',
+  lead: 'Acredito que um bom projeto digital não precisa de efeitos baratos nem de promessas exageradas. A clareza visual, a tipografia bem proporcionada e o respeito por quem navega são o que constrói confiança real.',
+  paragraphs: [
+    'A partir do Kilamba, em Angola, desenho e programo experiências digitais pensadas tanto para negócios locais como para equipas internacionais — unindo estética editorial escura, tato moderno e execução direta sem camadas desnecessárias.',
+    'Em vez de seguir fórmulas visuais descartáveis ou simular históricos que não existiram, prefiro mostrar na prática como a arquitetura funciona: através de protótipos navegáveis, código limpo e atenção obsessiva a cada detalhe.',
+  ],
+  pillars: [
+    {
+      index: '01',
+      title: 'Clareza antes de ornamento',
+      text: 'Cada elemento no ecrã existe para orientar a leitura, reforçar a identidade da marca e facilitar a decisão.',
+    },
+    {
+      index: '02',
+      title: 'Acabamento de estúdio',
+      text: 'Do alinhamento tipográfico ao desempenho no telemóvel, cada secção é verificada ao pormenor.',
+    },
+    {
+      index: '03',
+      title: 'Execução transparente',
+      text: 'Comunicação direta pelo WhatsApp, prazos reais e investimento claro por nível de entrega.',
+    },
+  ],
+  imageUrl: '/src/assets/images/manifesto_studio_space_1797107278557.jpg',
+  imageAlt: 'Ambiente editorial minimalista de direção criativa com caderno e luz natural',
+  originLabel: 'Kilamba, Angola · Atuação Local & Internacional',
+} as const;
+
 export const ABOUT_SECTION_META = {
-  coverImageUrl: '/src/assets/images/library_philosophy_cover_1796474567236.jpg',
-  coverImageAlt: 'Mesa de estudo editorial com livros e luz natural suave',
+  coverImageUrl: '/src/assets/images/manifesto_studio_space_1797107278557.jpg',
+  coverImageAlt: 'Espaço de trabalho editorial minimalista com luz natural e livro encadernado',
 };
 
 export const ABOUT_PILLARS: AboutPillar[] = [
@@ -632,7 +666,7 @@ export const CONTACT_INFO: ContactInfoConfig = {
   professionalEmail: 'orlandoalfredo46@gmail.com',
   professionalEmailPlaceholder: 'Email profissional a configurar brevemente',
   whatsappPlaceholder: 'Número de WhatsApp a configurar brevemente',
-  locationLabel: 'Angola · Aberto a colaborações e projetos digitais',
+  locationLabel: 'Kilamba, Angola · Atuação local e internacional',
 };
 
 export const DEFAULT_CUSTOM_ITEMS: CustomContentItem[] = [];
@@ -681,8 +715,8 @@ export const SERVICE_PLANS: ServiceCatalogItem[] = [
     subtitle:
       'Posicionamento visual memorável, coerência estética e presença de alto padrão para a sua marca.',
     startingPrice: '15.000 Kz',
-    imageUrl: '/src/assets/images/service_branding_thumb_1796586510187.jpg',
-    imageAlt: 'Cartão de identidade visual em prata escovada sobre pedra escura',
+    imageUrl: '/src/assets/images/service_design_atelier_1797107276734.jpg',
+    imageAlt: 'Cartões de identidade visual em papel texturado escuro sobre pedra grafite',
     plans: [
       {
         id: 'basico',
@@ -722,8 +756,8 @@ export const SERVICE_PLANS: ServiceCatalogItem[] = [
     subtitle:
       'Interfaces responsivas em padrão internacional, rápidas no telemóvel e orientadas a gerar pedidos no WhatsApp.',
     startingPrice: '15.000 Kz',
-    imageUrl: '/src/assets/images/service_websites_thumb_1796586511285.jpg',
-    imageAlt: 'Portátil e smartphone exibindo site moderno em tema escuro monocromático',
+    imageUrl: '/src/assets/images/service_web_editorial_1797107277063.jpg',
+    imageAlt: 'Computador de estúdio exibindo site editorial monocromático com luz natural',
     plans: [
       {
         id: 'basico',
@@ -763,8 +797,8 @@ export const SERVICE_PLANS: ServiceCatalogItem[] = [
     subtitle:
       'Direção criativa, consistência de publicação e criativos pensados para atrair atenção qualificada e vendas.',
     startingPrice: '15.000 Kz',
-    imageUrl: '/src/assets/images/service_social_thumb_1796586510626.jpg',
-    imageAlt: 'Grelha visual de feed de redes sociais em estética escura e platina',
+    imageUrl: '/src/assets/images/service_social_direction_1797107277679.jpg',
+    imageAlt: 'Telemóvel com grelha visual monocromática e folhas de contacto em mesa de pedra',
     plans: [
       {
         id: 'basico',
@@ -804,8 +838,8 @@ export const SERVICE_PLANS: ServiceCatalogItem[] = [
     subtitle:
       'Atendimento rápido, qualificação automática de clientes e fluxos digitais que trabalham 24 horas pela sua marca.',
     startingPrice: '15.000 Kz',
-    imageUrl: '/src/assets/images/service_automation_thumb_1796586511376.jpg',
-    imageAlt: 'Blocos de vidro fumado interligados por linhas de luz prata representando automação digital',
+    imageUrl: '/src/assets/images/service_automation_studio_1797107276850.jpg',
+    imageAlt: 'Blocos de vidro fumado e cilindros metálicos escovados representando módulos de automação',
     plans: [
       {
         id: 'basico',
@@ -851,111 +885,205 @@ export interface CaseStudyItem {
   imageAlt: string;
   videoUrl?: string | null;
   isDemo?: boolean;
+  demoRoute?: PageId;
 }
+
+export interface InteractiveDemoSpec {
+  id: string;
+  pageId: PageId;
+  routePath: string;
+  index: string;
+  category: string;
+  title: string;
+  subtitle: string;
+  highlights: string[];
+  imageUrl: string;
+  imageAlt: string;
+  linkedServiceId: ServiceId;
+}
+
+export const INTERACTIVE_DEMOS: InteractiveDemoSpec[] = [
+  {
+    id: 'estudo-editorial',
+    pageId: 'demo-estudo-editorial',
+    routePath: '/demos/estudo-editorial',
+    index: '01',
+    category: 'Design Editorial & Web',
+    title: 'Estudo Editorial Clássico',
+    subtitle:
+      'Protótipo interativo de revista e portfólio de marca com alternância de capítulos, prévia tipográfica e moldura Liquid Glass.',
+    highlights: [
+      'Selector interativo de capítulos editoriais em tempo real',
+      'Controlo ao vivo de escala de leitura e contraste serifado',
+      'Demonstração técnica — conceito construído para teste',
+    ],
+    imageUrl: '/src/assets/images/demo_luxury_editorial_1797107277679.jpg',
+    imageAlt: 'Livro editorial aberto em tipografia clássica com peça em vidro fumado',
+    linkedServiceId: 'identidade-visual',
+  },
+  {
+    id: 'landing-minimal',
+    pageId: 'demo-landing-minimal',
+    routePath: '/demos/landing-minimal',
+    index: '02',
+    category: 'Criação de Sites',
+    title: 'Landing Page Minimalista de Conversão',
+    subtitle:
+      'Experiência web focada em clareza imediata, simulador prático de escopo por tipo de projeto e encaminhamento direto ao WhatsApp.',
+    highlights: [
+      'Simulador funcional de prazo e formato de página web',
+      'Troca instantânea de enquadramento visual de abertura',
+      'Demonstração técnica — conceito construído para teste',
+    ],
+    imageUrl: '/src/assets/images/service_web_editorial_1797107277063.jpg',
+    imageAlt: 'Portátil exibindo interface minimalista sobre secretária escura',
+    linkedServiceId: 'criacao-sites',
+  },
+  {
+    id: 'social-grid',
+    pageId: 'demo-social-grid',
+    routePath: '/demos/social-grid',
+    index: '03',
+    category: 'Gestão de Redes Sociais',
+    title: 'Grelha & Direção Visual Instagram',
+    subtitle:
+      'Simulador de feed editorial onde o visitante pode clicar em cada peça, alternar formatos de carrossel e ver a estrutura de legenda.',
+    highlights: [
+      'Grelha clicável de 6 publicações conceituais coerentes',
+      'Pré-visualização de slides, bio e destaques de perfil',
+      'Demonstração técnica — conceito construído para teste',
+    ],
+    imageUrl: '/src/assets/images/service_social_direction_1797107277679.jpg',
+    imageAlt: 'Smartphone exibindo grelha fotográfica monocromática com folhas de contacto',
+    linkedServiceId: 'redes-sociais',
+  },
+  {
+    id: 'catalogo-luxo',
+    pageId: 'demo-catalogo-luxo',
+    routePath: '/demos/catalogo-luxo',
+    index: '04',
+    category: 'Produto & Identidade Digital',
+    title: 'Catálogo & Experiência de Produto',
+    subtitle:
+      'Montra interativa escura para marcas autorais e coleções digitais com filtragem por linha, ficha de especificações e fluxo PayPay.',
+    highlights: [
+      'Filtro interativo entre peças e linhas conceituais',
+      'Painel de ficha técnica com pré-simulação de pedido PayPay',
+      'Demonstração técnica — conceito construído para teste',
+    ],
+    imageUrl: '/src/assets/images/service_design_atelier_1797107276734.jpg',
+    imageAlt: 'Cartões escuros e caderno em linho preto sobre pedra de ardósia',
+    linkedServiceId: 'identidade-visual',
+  },
+];
 
 export const DEMO_CASE_STUDIES: CaseStudyItem[] = [
   {
-    id: 'demo-identidade-ava',
-    category: 'Identidade Visual',
-    title: 'Identidade & Papelaria Executiva AVA',
+    id: 'demo-estudo-editorial',
+    category: 'Design Editorial & Web',
+    title: 'Estudo Editorial Clássico (Demo Interativa)',
     whatWasDone:
-      'Conceção de símbolo minimalista, aplicação em prata acetinada, paleta escura e manual rápido de marca.',
+      'Conceito demonstrativo de direção editorial com contraste serifado, grelha limpa e troca interativa de capítulos.',
     result:
-      'Posicionamento instantâneo no segmento premium e consistência visual pronta para cartão, perfil e campanhas.',
-    priceOrValue: 'A partir de 15.000 Kz',
-    imageUrl: '/src/assets/images/service_branding_thumb_1796586510187.jpg',
-    imageAlt: 'Identidade visual com acabamento em prata escovada sobre pedra grafite',
+      'Demo interativa — navegue capítulos, teste tipografia e avalie o ritmo de leitura em /demos/estudo-editorial.',
+    priceOrValue: 'Desde 15.000 Kz',
+    imageUrl: '/src/assets/images/demo_luxury_editorial_1797107277679.jpg',
+    imageAlt: 'Monografia aberta ao lado de objeto escultórico em vidro escuro',
     isDemo: true,
+    demoRoute: 'demo-estudo-editorial',
   },
   {
-    id: 'demo-criacao-sites-aura',
+    id: 'demo-landing-minimal',
     category: 'Criação de Sites',
-    title: 'Site Editorial & Landing Page de Conversão',
+    title: 'Landing Minimalista de Conversão (Demo Interativa)',
     whatWasDone:
-      'Interface responsiva para desktop e telemóvel com carregamento leve, hierarquia clara e CTAs diretos para WhatsApp.',
+      'Modelo funcional de página única com simulador de escopo web, hierarquia de leitura e botão direto para WhatsApp.',
     result:
-      'Navegação sem fricção e maior taxa de conversão de visitantes em pedidos de orçamento.',
-    priceOrValue: 'A partir de 15.000 Kz',
-    imageUrl: '/src/assets/images/service_websites_thumb_1796586511285.jpg',
-    imageAlt: 'Site editorial exibido em portátil e smartphone sobre mesa escura',
+      'Demo interativa — experimente o simulador e o layout responsivo em /demos/landing-minimal.',
+    priceOrValue: 'Desde 15.000 Kz',
+    imageUrl: '/src/assets/images/service_web_editorial_1797107277063.jpg',
+    imageAlt: 'Portátil em mesa escura exibindo interface editorial monocromática',
     isDemo: true,
+    demoRoute: 'demo-landing-minimal',
   },
   {
-    id: 'demo-redes-curated',
+    id: 'demo-social-grid',
     category: 'Redes Sociais',
-    title: 'Direção Visual de Feed & Campanhas Instagram',
+    title: 'Sistema Visual de Feed Instagram (Demo Interativa)',
     whatWasDone:
-      'Planeamento estético de grelha mensal, 12+ criativos em estética dark minimalista, legendas persuasivas e organização de destaques.',
+      'Protótipo clicável de grelha mensal minimalista, estrutura de legendas e organização visual de destaques.',
     result:
-      'Perfil coeso com aparência de marca consolidada e aumento consistente nas mensagens recebidas.',
-    priceOrValue: 'A partir de 15.000 Kz',
-    imageUrl: '/src/assets/images/service_social_thumb_1796586510626.jpg',
-    imageAlt: 'Feed estratégico de Instagram com estética escura e detalhes em prata',
+      'Demo interativa — inspecione publicações, slides e bio ao vivo em /demos/social-grid.',
+    priceOrValue: 'Desde 15.000 Kz',
+    imageUrl: '/src/assets/images/service_social_direction_1797107277679.jpg',
+    imageAlt: 'Telemóvel e folhas de contacto em fotografia monocromática de estúdio',
     isDemo: true,
+    demoRoute: 'demo-social-grid',
   },
   {
-    id: 'demo-automacao-whatsapp',
-    category: 'Automação',
-    title: 'Fluxo de Atendimento & Triagem no WhatsApp',
+    id: 'demo-catalogo-luxo',
+    category: 'Identidade Visual',
+    title: 'Catálogo & Papelaria Executiva (Demo Interativa)',
     whatWasDone:
-      'Estruturação de mensagens automáticas, catálogo de entrada e encaminhamento inteligente por serviço e orçamento.',
+      'Exploração de marca aplicada a papelaria tátil escura, catálogo interativo por coleção e simulação de encomenda.',
     result:
-      'Resposta imediata 24h a novos leads e economia diária de tempo no atendimento comercial.',
-    priceOrValue: 'A partir de 15.000 Kz',
-    imageUrl: '/src/assets/images/service_automation_thumb_1796586511376.jpg',
-    imageAlt: 'Representação visual de fluxo automatizado e ligações digitais',
+      'Demo interativa — explore os filtros de catálogo e detalhes em /demos/catalogo-luxo.',
+    priceOrValue: 'Desde 15.000 Kz',
+    imageUrl: '/src/assets/images/service_design_atelier_1797107276734.jpg',
+    imageAlt: 'Conjunto editorial de cartões escuros e caderno minimalista sobre pedra',
+    isDemo: true,
+    demoRoute: 'demo-catalogo-luxo',
+  },
+  {
+    id: 'demo-automacao-modular',
+    category: 'Automação',
+    title: 'Arquitetura de Atendimento & Fluxos WhatsApp',
+    whatWasDone:
+      'Estudo visual e fluxograma modular de respostas rápidas, organização de pedidos e encaminhamento inteligente.',
+    result:
+      'Conceito demonstrativo de organização operacional disponível para adaptação a negócios locais ou remotos.',
+    priceOrValue: 'Desde 15.000 Kz',
+    imageUrl: '/src/assets/images/service_automation_studio_1797107276850.jpg',
+    imageAlt: 'Módulos geométricos em vidro fumado e metal escovado alinhados sobre ardósia',
     isDemo: true,
   },
   {
     id: 'demo-gaming-luxora',
     category: 'Branding & Gaming',
-    title: 'Direção Criativa & Banners LUXORA GAMING',
+    title: 'Exploração Criativa LUXORA GAMING',
     whatWasDone:
-      'Construção de identidade visual gaming em contraste escuro e platina, capas promocionais e linguagem comunitária.',
+      'Estudo visual autoral para comunidade gaming em alto contraste escuro, capas promocionais e identidade modular.',
     result:
-      'Marca distinta do visual estridente comum, pronta para torneios, redes sociais e comunidade.',
-    priceOrValue: 'A partir de 28.000 Kz',
+      'Conceito autoral desenvolvido como direção estética comunitária sem ruído visual excessivo.',
+    priceOrValue: 'Desde 28.000 Kz',
     imageUrl: '/src/assets/images/luxora_gaming_cover_1796473724793.jpg',
-    imageAlt: 'Direção visual escura e minimalista para o universo LUXORA GAMING',
-    isDemo: true,
-  },
-  {
-    id: 'demo-packaging-avelius',
-    category: 'Identidade Visual',
-    title: 'Packaging & Lookbook Editorial Avelius',
-    whatWasDone:
-      'Desenvolvimento de identidade aplicada a embalagens mate, direção fotográfica e catálogo editorial para lançamento.',
-    result:
-      'Perceção de valor elevada desde o primeiro contacto visual com o produto.',
-    priceOrValue: 'A partir de 45.000 Kz',
-    imageUrl: '/src/assets/images/portfolio_campaign_visual_1796586512107.jpg',
-    imageAlt: 'Embalagens minimalistas pretas e lookbook editorial em pedra escura',
+    imageAlt: 'Direção visual escura e minimalista para o conceito LUXORA GAMING',
     isDemo: true,
   },
   {
     id: 'demo-produto-didygram',
     category: 'Criação de Sites',
-    title: 'Experiência Mobile & Interface DIDYGRAM',
+    title: 'Exploração de Interface DIDYGRAM',
     whatWasDone:
-      'Prototipagem de interface mobile estilo Liquid Glass com foco em leitura limpa, velocidade e fluidez tátil.',
+      'Protótipo conceitual de interface móvel estilo Liquid Glass com foco em leitura limpa e fluidez tátil.',
     result:
-      'Interface intuitiva orientada ao utilizador de telemóvel com estética moderna e memorável.',
-    priceOrValue: 'A partir de 30.000 Kz',
+      'Conceito autoral focado na ergonomia do telemóvel e simplicidade estrutural.',
+    priceOrValue: 'Desde 30.000 Kz',
     imageUrl: '/src/assets/images/didygram_cover_1796474567711.jpg',
-    imageAlt: 'Dispositivo móvel em vidro escuro destacando interface minimalista DIDYGRAM',
+    imageAlt: 'Dispositivo móvel em vidro escuro destacando conceito de interface minimalista',
     isDemo: true,
   },
   {
     id: 'demo-comunidade-orlando-rp',
     category: 'Redes Sociais',
-    title: 'Narrativa Visual & Comunidade ORLANDO RP',
+    title: 'Direção Ambiental ORLANDO RP',
     whatWasDone:
-      'Direção atmosférica para banners de divulgação, peças de anúncio e guia visual para comunidade urbana interativa.',
+      'Conceito autoral de narrativa urbana interativa com guia visual consistente para peças comunitárias e anúncios.',
     result:
-      'Forte identidade comunitária que atrai membros alinhados à qualidade narrativa do projeto.',
-    priceOrValue: 'A partir de 15.000 Kz',
+      'Exploração visual focada em coesão estética e clareza na comunicação comunitária.',
+    priceOrValue: 'Desde 15.000 Kz',
     imageUrl: '/src/assets/images/orlando_rp_cover_1796473727524.jpg',
-    imageAlt: 'Cenário urbano atmosférico da marca comunitária ORLANDO RP',
+    imageAlt: 'Cenário urbano atmosférico da iniciativa autoral ORLANDO RP',
     isDemo: true,
   },
 ];
@@ -964,7 +1092,7 @@ export const PARTNERSHIPS_CONTENT = {
   kicker: 'Colaborações & Marcas',
   title: 'Parcerias & Patrocínios',
   description:
-    'Estou aberto a parcerias estratégicas, projetos conjuntos e patrocínios com marcas, agências, criadores de conteúdo e empresas de tecnologia que querem crescer com design, sites, redes sociais e automação.',
+    'Aberto a parcerias estratégicas, projetos conjuntos e patrocínios com marcas, equipas, criadores e empresas que procuram direção criativa, interfaces web e automação a partir do Kilamba para dentro e fora de Angola.',
   highlights: [
     'Parcerias de co-produção',
     'Patrocínio de marcas/projetos',
@@ -977,14 +1105,16 @@ export const PARTNERSHIPS_CONTENT = {
 } as const;
 
 export interface EditorialServicePanel {
-  id: 'criacao-sites' | 'design-digital' | 'redes-sociais';
-  romanNumeral: 'I' | 'II' | 'III';
-  variant: 'web' | 'design' | 'social';
+  id: 'criacao-sites' | 'design-digital' | 'redes-sociais' | 'automacao';
+  romanNumeral: 'I' | 'II' | 'III' | 'IV';
+  variant: 'web' | 'design' | 'social' | 'automation';
   title: string;
   description: string;
   deliverables: string[];
   linkedServiceId: ServiceId;
   startingPrice: string;
+  imageUrl: string;
+  imageAlt: string;
   videoUrl?: string | null;
 }
 
@@ -995,14 +1125,16 @@ export const STUDIO_SERVICES_SHOWCASE: EditorialServicePanel[] = [
     variant: 'web',
     title: 'Criação de Sites',
     description:
-      'Arquitetura web pensada para leitura rápida, tempo de resposta imediato no telemóvel e caminhos claros até ao contacto.',
+      'Arquitetura web pensada para leitura fluida, carregamento ágil no telemóvel e caminhos claros até ao contacto direto.',
     deliverables: [
       'Design responsivo sob medida (Desktop & Mobile)',
-      'Estrutura editorial limpa e carregamento veloz',
-      'Botões diretos para WhatsApp, PayPay e formulários',
+      'Estrutura editorial limpa e navegação suave',
+      'Integração direta com WhatsApp, PayPay e Supabase',
     ],
     linkedServiceId: 'criacao-sites',
     startingPrice: '15.000 Kz',
+    imageUrl: '/src/assets/images/service_web_editorial_1797107277063.jpg',
+    imageAlt: 'Portátil em mesa de pedra exibindo interface editorial monocromática',
   },
   {
     id: 'design-digital',
@@ -1013,11 +1145,13 @@ export const STUDIO_SERVICES_SHOWCASE: EditorialServicePanel[] = [
       'Sistemas visuais sóbrios e identidades que dão peso, coerência e reconhecimento imediato em qualquer ponto de contacto.',
     deliverables: [
       'Logótipo, variações e sistema tipográfico',
-      'Direção de arte, paleta e manual rápido de uso',
+      'Direção de arte, paleta e guia rápido de uso',
       'Peças gráficas para lançamento e papelaria digital',
     ],
     linkedServiceId: 'identidade-visual',
     startingPrice: '15.000 Kz',
+    imageUrl: '/src/assets/images/service_design_atelier_1797107276734.jpg',
+    imageAlt: 'Cartões de marca escuros e caderno em linho preto sobre pedra natural',
   },
   {
     id: 'redes-sociais',
@@ -1025,7 +1159,7 @@ export const STUDIO_SERVICES_SHOWCASE: EditorialServicePanel[] = [
     variant: 'social',
     title: 'Gestão de Redes Sociais',
     description:
-      'Curadoria de feed, linguagem visual consistente e calendário pensado para transformar atenção em conversas comerciais.',
+      'Curadoria de feed, linguagem visual consistente e calendário pensado para transformar atenção em conversas reais.',
     deliverables: [
       'Grelha editorial alinhada à identidade da marca',
       'Criativos gráficos e textos diretos sem ruído',
@@ -1033,6 +1167,25 @@ export const STUDIO_SERVICES_SHOWCASE: EditorialServicePanel[] = [
     ],
     linkedServiceId: 'redes-sociais',
     startingPrice: '15.000 Kz',
+    imageUrl: '/src/assets/images/service_social_direction_1797107277679.jpg',
+    imageAlt: 'Smartphone exibindo grelha minimalista ao lado de folhas de contacto fotográficas',
+  },
+  {
+    id: 'automacao',
+    romanNumeral: 'IV',
+    variant: 'automation',
+    title: 'Automação & Fluxos Digitais',
+    description:
+      'Organização inteligente de atendimento, respostas rápidas no WhatsApp e fluxos que poupam tempo todos os dias.',
+    deliverables: [
+      'Triagem inicial e encaminhamento claro de pedidos',
+      'Mensagens automáticas estruturadas por serviço',
+      'Ligação prática entre formulários, site e atendimento',
+    ],
+    linkedServiceId: 'automacao',
+    startingPrice: '15.000 Kz',
+    imageUrl: '/src/assets/images/service_automation_studio_1797107276850.jpg',
+    imageAlt: 'Módulos geométricos em vidro escuro e metal escovado alinhados sobre concreto',
   },
 ];
 
@@ -1045,21 +1198,27 @@ export interface WorkProcessStep {
 export const WORK_PROCESS_STEPS: WorkProcessStep[] = [
   {
     number: '01',
-    title: 'Diagnóstico & Direção',
+    title: 'Briefing & Alinhamento',
     summary:
-      'Alinhamos objetivos, posicionamento, referências visuais e prioridades comerciais numa conversa curta e prática antes de abrir qualquer ferramenta.',
+      'Conversamos sobre os objetivos reais da sua marca, público e prioridades — definindo escopo, referências e prazos antes de iniciar qualquer execução.',
   },
   {
     number: '02',
-    title: 'Design & Desenvolvimento',
+    title: 'Estrutura & Direção Visual',
     summary:
-      'Construo a direção estética, protótipos e código em etapas transparentes — com espaço para revisões objetivas e decisões fundamentadas.',
+      'Defino a arquitetura das secções, a hierarquia tipográfica, os enquadramentos fotográficos e a linguagem visual para validação conjunta.',
   },
   {
     number: '03',
-    title: 'Lançamento & Suporte',
+    title: 'Construção & Refinamento',
     summary:
-      'Publicação otimizada em desktop e telemóvel, entrega organizada de ficheiros finais e acompanhamento próximo para garantir que tudo funciona sem atritos.',
+      'Desenvolvo as peças gráficas, páginas web responsivas ou fluxos digitais com rondas focadas de revisão e atenção fina ao desempenho.',
+  },
+  {
+    number: '04',
+    title: 'Entrega & Acompanhamento',
+    summary:
+      'Publicação otimizada ou entrega organizada de ficheiros finais e acessos, mantendo acompanhamento próximo para dúvidas e ajustes iniciais.',
   },
 ];
 
@@ -1074,31 +1233,37 @@ export const FAQ_ITEMS: FaqEntry[] = [
     id: 'prazos',
     question: 'Quais são os prazos médios de entrega?',
     answer:
-      'Peças de identidade visual e packs mensais de redes sociais ficam prontos entre 3 a 7 dias úteis. Sites completos e landing pages variam entre 5 e 14 dias úteis, consoante a complexidade do escopo definido no início.',
+      'Peças de identidade visual e pacotes de redes sociais ficam prontos entre 3 e 7 dias úteis. Landing pages e sites completos variam entre 5 e 14 dias úteis, consoante a dimensão acordada no briefing inicial.',
   },
   {
     id: 'pagamento',
     question: 'Como funciona o pagamento via PayPay ou transferência?',
     answer:
-      'Pode adjudicar diretamente pelo PayPay utilizando a Entidade 10116 e Referência 933239701, ou por transferência bancária acordada no WhatsApp. Projetos maiores podem ser divididos em duas parcelas: 50% no arranque e 50% na entrega.',
+      'Pode adjudicar diretamente pelo PayPay utilizando a Entidade 10116 e a Referência 933239701, enviando o comprovativo no WhatsApp (+244 933 239 701) para arranque imediato. Projetos completos também podem ser divididos em duas etapas acordadas previamente.',
+  },
+  {
+    id: 'demos',
+    question: 'As demos do portfólio são clientes reais ou estudos interativos?',
+    answer:
+      'São estudos conceituais e demonstrações funcionais construídas dentro do próprio site para que possa testar a experiência real de navegação, layout e acabamento antes de contratar — sem inventar clientes ou resultados falsos.',
   },
   {
     id: 'revisoes',
-    question: 'Quantas revisões estão incluídas?',
+    question: 'Quantas rondas de revisão estão incluídas?',
     answer:
-      'Todos os planos incluem rondas de ajustes focadas em afinar proporções, textos e acabamentos. Nos planos Básico e Médio incluímos até 2 rondas estruturadas; nos planos Premium e Plus as revisões acompanham o fecho integral da peça.',
+      'Todos os planos incluem rondas estruturadas para afinar textos, espaçamentos e detalhes visuais. Nos planos Básico e Médio incluímos até 2 rondas focadas; nos planos Premium e Plus as revisões acompanham o fecho integral do projeto.',
   },
   {
     id: 'materiais',
-    question: 'Preciso já ter logótipo ou textos prontos antes de começar?',
+    question: 'Preciso já ter logótipo, textos ou fotografias antes de começar?',
     answer:
-      'Não necessariamente. Caso ainda não tenha materiais fechados, fazemos um breve levantamento das informações essenciais do teu negócio e estruturamos tanto o enquadramento visual como os textos principais.',
+      'Não obrigatoriamente. Se ainda não tiver o material organizado, fazemos juntos um levantamento direto dos pontos essenciais do seu negócio para estruturar os textos principais e a direção estética.',
   },
   {
     id: 'suporte',
-    question: 'Como funciona o suporte após a entrega?',
+    question: 'Como funciona o suporte e entrega após concluir?',
     answer:
-      'Depois da entrega final, todos os ficheiros editáveis ou acessos ficam nas tuas mãos. Mantenho canal aberto no WhatsApp e por e-mail para esclarecer dúvidas técnicas, pequenas afinações de publicação ou futuras evoluções.',
+      'Ao concluir, recebe todos os ficheiros organizados ou o site publicado sob seu controlo. O canal no WhatsApp (+244 933 239 701) e o e-mail (orlandoalfredo46@gmail.com) continuam disponíveis para suporte e evoluções futuras.',
   },
 ];
 
@@ -1114,33 +1279,33 @@ export const PRIVACY_POLICY_CONTENT = {
   sections: [
     {
       number: '1.',
-      title: 'Compromisso com a Privacidade',
-      body: 'A ORLANDO | DIGITAL CREATIVE respeita a privacidade de todos os visitantes, clientes e parceiros do site orlandoalfredo.vercel.app. Esta política explica de forma transparente como as informações são tratadas.',
+      title: 'Identidade e Âmbito (Kilamba, Angola)',
+      body: 'A ORLANDO | DIGITAL CREATIVE, operada a partir do Kilamba, Angola, com atuação local e internacional através do domínio orlandoalfredo.vercel.app, respeita rigorosamente a privacidade de visitantes, parceiros e clientes.',
     },
     {
       number: '2.',
-      title: 'Dados Coletados',
-      body: 'Este portfólio não coleta dados pessoais invasivos automaticamente. Os únicos dados fornecidos são aqueles enviados voluntariamente por ti ao iniciar contacto via WhatsApp (+244 933 239 701), e-mail (orlandoalfredo46@gmail.com), formulários de orçamento ou durante a contratação de serviços.',
+      title: 'Dados Fornecidos Voluntariamente',
+      body: 'O site não recolhe perfis invasivos nem monitorização publicitária. Os únicos dados tratados são aqueles que nos envia voluntariamente ao iniciar conversa via WhatsApp (+244 933 239 701), Instagram (@alfredo.clean), e-mail (orlandoalfredo46@gmail.com) ou formulários de contacto.',
     },
     {
       number: '3.',
-      title: 'Finalidade do Uso das Informações',
-      body: 'As informações compartilhadas são utilizadas exclusivamente para: responder a pedidos de orçamento, alinhar escopos de projetos (Design Digital, Criação de Sites e Gestão de Redes Sociais), emitir propostas comerciais e prestar suporte técnico. Nunca vendemos, alugamos ou partilhamos os teus dados com terceiros para fins de marketing.',
+      title: 'Finalidade do Tratamento',
+      body: 'As informações partilhadas destinam-se exclusivamente a elaborar propostas, esclarecer dúvidas sobre os serviços (Criação de Sites, Design Digital, Redes Sociais e Automação), executar projetos contratados e prestar apoio técnico pós-entrega. Não vendemos nem cedemos dados a terceiros.',
     },
     {
       number: '4.',
-      title: 'Pagamentos e Integrações (PayPay e Infraestrutura)',
-      body: 'Os pagamentos realizados através da integração com PayPay ou transferências bancárias seguem os protocolos de segurança das respetivas instituições financeiras; o nosso site não armazena senhas bancárias ou dados sensíveis de cartão. A infraestrutura técnica do site utiliza hospedagem segura na Vercel e banco de dados protegido via Supabase.',
+      title: 'Pagamentos via PayPay, Vercel & Supabase',
+      body: 'Os pagamentos realizados via PayPay (Entidade 10116 e Referência 933239701) decorrem diretamente nos canais oficiais financeiros; o portfólio não solicita nem guarda senhas bancárias ou códigos de cartão. A aplicação utiliza infraestrutura hospedada na Vercel e base de dados protegida via Supabase.',
     },
     {
       number: '5.',
-      title: 'Cookies e Armazenamento Local (sessionStorage)',
-      body: 'Utilizamos apenas armazenamento técnico essencial no navegador (sessionStorage) para melhorar a tua experiência de navegação — como evitar que a animação de entrada seja repetida desnecessariamente durante a mesma sessão. Não utilizamos cookies publicitários de rastreamento.',
+      title: 'Armazenamento Técnico de Sessão (sessionStorage)',
+      body: 'Utilizamos exclusivamente armazenamento técnico temporário no navegador (sessionStorage) para melhorar a fluidez da visita — evitando repetir a cortina inicial de entrada na mesma sessão. Não utilizamos rastreadores de publicidade de terceiros.',
     },
     {
       number: '6.',
-      title: 'Direitos do Titular e Contacto',
-      body: 'Podes solicitar a qualquer momento a atualização ou exclusão de qualquer informação de contacto que tenhas enviado anteriormente, bastando enviar um e-mail para orlandoalfredo46@gmail.com ou mensagem pelo WhatsApp +244 933 239 701.',
+      title: 'Direitos de Acesso, Retificação e Exclusão',
+      body: 'Pode solicitar a qualquer momento a consulta, retificação ou remoção definitiva de qualquer contacto ou mensagem enviada anteriormente, escrevendo para orlandoalfredo46@gmail.com ou enviando mensagem pelo WhatsApp (+244 933 239 701).',
     },
   ] as PrivacyPolicySection[],
 } as const;

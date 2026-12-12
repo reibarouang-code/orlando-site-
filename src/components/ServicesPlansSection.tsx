@@ -1,26 +1,55 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, CreditCard } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, CreditCard } from 'lucide-react';
 import {
+  PAYPAY_DETAILS,
   SERVICE_PLANS,
   type ServiceCatalogItem,
   type ServiceId,
   type ServicePlanTier,
 } from '../data/portfolioData';
+import { buildPayPayProofWhatsAppUrl } from '../utils/portfolioLogic';
 import { computeCascadeDelay } from '../utils/smoothScrollLogic';
-import {
-  handleGlassPointerLeave,
-  handleGlassPointerMove,
-} from '../utils/useGlassSheen';
-import { inferNicheLoopVariant } from '../utils/nicheMediaLogic';
+import { emitLiquidToast } from '../utils/toastBus';
+import { handleCardTiltLeave, handleCardTiltMove } from '../utils/useCardTilt3D';
 import { PayPayCheckoutModal } from './PayPayCheckoutModal';
 import { SCROLL_VIEWPORT_CONFIG, ScrollReveal } from './ScrollReveal';
-import { MediaShowcase } from './visuals/MediaShowcase';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ServicesPlansSectionProps {
   whatsappNumber: string | null | undefined;
   selectedServiceId?: ServiceId;
   onSelectServiceId?: (serviceId: ServiceId) => void;
+}
+
+async function copyPayPayFieldSafe(value: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // fallback abaixo
+  }
+
+  if (typeof document !== 'undefined') {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = value;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
 }
 
 export function ServicesPlansSection({
@@ -35,6 +64,7 @@ export function ServicesPlansSection({
     service: ServiceCatalogItem;
     plan: ServicePlanTier;
   } | null>(null);
+  const [copiedKey, setCopiedKey] = useState<'entity' | 'reference' | null>(null);
 
   const mobileTrackRef = useRef<HTMLDivElement | null>(null);
 
@@ -48,6 +78,14 @@ export function ServicesPlansSection({
     SERVICE_PLANS.find((item) => item.id === activeServiceId) ??
     SERVICE_PLANS[0];
 
+  useEffect(() => {
+    if (!copiedKey) return;
+    const timer = window.setTimeout(() => {
+      setCopiedKey(null);
+    }, 2600);
+    return () => window.clearTimeout(timer);
+  }, [copiedKey]);
+
   const handleJumpToTier = (tierIdx: number) => {
     setActiveTierIndex(tierIdx);
     const track = mobileTrackRef.current;
@@ -59,6 +97,27 @@ export function ServicesPlansSection({
       block: 'nearest',
     });
   };
+
+  const handleCopyPayPay = async (
+    key: 'entity' | 'reference',
+    value: string,
+    label: string
+  ) => {
+    const ok = await copyPayPayFieldSafe(value);
+    setCopiedKey(key);
+    emitLiquidToast(
+      ok
+        ? `${label} (${value}) copiada para a área de transferência`
+        : `${label}: ${value}`
+    );
+  };
+
+  const quickProofUrl = buildPayPayProofWhatsAppUrl(
+    whatsappNumber,
+    activeService.title,
+    activeService.plans[activeTierIndex]?.name ?? 'Premium',
+    activeService.plans[activeTierIndex]?.priceLabel ?? activeService.startingPrice
+  );
 
   return (
     <section
@@ -118,18 +177,18 @@ export function ServicesPlansSection({
           })}
         </div>
 
-        {/* Cartão resumo editorial da especialidade selecionada */}
+        {/* Cartão resumo editorial da especialidade selecionada com fotografia real */}
         <div className="liquid-glass mt-8 flex flex-col gap-6 overflow-hidden rounded-[24px] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex min-w-0 flex-1 flex-col gap-5 sm:flex-row sm:items-center">
-            <MediaShowcase
-              videoUrl={activeService.videoUrl}
-              posterUrl={activeService.imageUrl}
-              variant={inferNicheLoopVariant(activeService.id)}
-              alt={activeService.imageAlt}
-              aspectClassName="aspect-[16/10] sm:aspect-[4/3]"
-              widthClassName="w-full sm:w-36 md:w-40"
-              className="shrink-0 rounded-2xl"
-            />
+            <div className="aspect-[16/10] w-full shrink-0 overflow-hidden rounded-2xl border border-white/12 bg-[#050505] sm:aspect-[4/3] sm:w-40">
+              <img
+                src={activeService.imageUrl}
+                alt={activeService.imageAlt}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover grayscale-[18%] contrast-[1.05]"
+              />
+            </div>
             <div className="min-w-0 flex-1">
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A1A1AA]">
                 Especialidade Ativa
@@ -163,7 +222,7 @@ export function ServicesPlansSection({
               key={plan.id}
               type="button"
               onClick={() => handleJumpToTier(idx)}
-              className={`min-h-[40px] flex-1 rounded-full border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+              className={`min-h-[44px] flex-1 rounded-full border px-2 py-1.5 text-[11px] font-medium transition-colors ${
                 activeTierIndex === idx
                   ? 'border-white/50 bg-white/15 text-white'
                   : 'border-white/12 bg-white/[0.02] text-[#A1A1AA]'
@@ -192,8 +251,8 @@ export function ServicesPlansSection({
                   delay: computeCascadeDelay(planIdx, 4, 0.08),
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                onPointerMove={handleGlassPointerMove}
-                onPointerLeave={handleGlassPointerLeave}
+                onPointerMove={handleCardTiltMove}
+                onPointerLeave={handleCardTiltLeave}
                 className={`liquid-glass-card liquid-glass-hover flex min-w-[82vw] max-w-[330px] snap-center shrink-0 flex-col justify-between overflow-hidden rounded-[24px] p-6 sm:min-w-0 sm:max-w-none ${
                   isRecommended
                     ? 'border-white/55 bg-white/[0.04] shadow-[0_24px_60px_-18px_rgba(255,255,255,0.16)]'
@@ -244,6 +303,91 @@ export function ServicesPlansSection({
               </motion.article>
             );
           })}
+        </div>
+
+        {/* Cartão PayPay Direto em Liquid Glass — Entidade 10116 & Referência 933239701 sempre acessíveis */}
+        <div
+          aria-label="Dados oficiais para pagamento via PayPay"
+          className="liquid-glass mt-10 rounded-[24px] p-6 sm:p-8"
+        >
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+            <div className="max-w-xl">
+              <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
+                <CreditCard className="h-4 w-4 text-white" aria-hidden="true" />
+                <span>Adesão Imediata · Pagamento Oficial {PAYPAY_DETAILS.methodName}</span>
+              </div>
+              <h3 className="mt-2 font-serif text-2xl font-medium text-white">
+                Pague diretamente pelo PayPay e envie o comprovativo no WhatsApp.
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
+                Copie os dados abaixo com um toque, realize o pagamento correspondente ao
+                plano escolhido e envie o comprovativo para iniciarmos o briefing.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:items-center lg:justify-end">
+              <button
+                type="button"
+                onClick={() =>
+                  void handleCopyPayPay('entity', PAYPAY_DETAILS.entity, 'Entidade PayPay')
+                }
+                aria-label="Copiar Entidade PayPay 10116"
+                className="inline-flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#08080A] px-4 py-2.5 text-left transition-colors hover:border-white/40"
+              >
+                <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#A1A1AA]">
+                    Entidade
+                  </span>
+                  <span className="font-mono text-base font-semibold tabular-nums text-white">
+                    {PAYPAY_DETAILS.entity}
+                  </span>
+                </div>
+                {copiedKey === 'entity' ? (
+                  <Check className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4 shrink-0 text-[#A1A1AA]" aria-hidden="true" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  void handleCopyPayPay(
+                    'reference',
+                    PAYPAY_DETAILS.reference,
+                    'Referência PayPay'
+                  )
+                }
+                aria-label="Copiar Referência PayPay 933239701"
+                className="inline-flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#08080A] px-4 py-2.5 text-left transition-colors hover:border-white/40"
+              >
+                <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#A1A1AA]">
+                    Referência
+                  </span>
+                  <span className="font-mono text-base font-semibold tabular-nums text-white">
+                    {PAYPAY_DETAILS.reference}
+                  </span>
+                </div>
+                {copiedKey === 'reference' ? (
+                  <Check className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4 shrink-0 text-[#A1A1AA]" aria-hidden="true" />
+                )}
+              </button>
+
+              <a
+                href={quickProofUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#050505] transition-colors hover:bg-[#F4F4F5] whitespace-nowrap"
+              >
+                <WhatsAppIcon className="h-4 w-4 text-[#050505]" />
+                <span>Enviar Comprovativo</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 

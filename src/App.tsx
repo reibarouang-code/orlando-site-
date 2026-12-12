@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Analytics } from '@vercel/analytics/react';
-import { MotionConfig } from 'motion/react';
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { Check, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import {
   getDefaultPortfolioState,
   NAV_DESTINATIONS,
@@ -14,6 +15,8 @@ import {
   applyBoundaryResistance,
   evaluateHorizontalSwipe,
   getAdjacentPage,
+  getUrlForPage,
+  isDemoPage,
   resolvePageFromLocation,
 } from './utils/portfolioLogic';
 import {
@@ -24,8 +27,10 @@ import {
 import { isSupabaseConfigured } from './lib/supabaseClient';
 import { Navbar, type HomeAnchorId } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { ManifestoSection } from './components/ManifestoSection';
 import { ServicesShowcaseSection } from './components/ServicesShowcaseSection';
 import { CaseStudiesSection } from './components/CaseStudiesSection';
+import { LiveDemoView } from './components/LiveDemoView';
 import { ProcessSection } from './components/ProcessSection';
 import { ServicesPlansSection } from './components/ServicesPlansSection';
 import { PartnershipsSection } from './components/PartnershipsSection';
@@ -50,6 +55,7 @@ import {
   shouldShowSplashPreloader,
   writePreloaderSeenToStorage,
 } from './utils/preloaderLogic';
+import { LIQUID_TOAST_EVENT } from './utils/toastBus';
 import { useSmoothScroll } from './utils/useSmoothScroll';
 
 function getInitialPage(): PageId {
@@ -82,6 +88,23 @@ export default function App() {
     useState<ServiceId>('identidade-visual');
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const [isDraggingHorizontal, setIsDraggingHorizontal] = useState(false);
+  const [globalToast, setGlobalToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    let timer = 0;
+    const onToast = (event: Event) => {
+      const msg = (event as CustomEvent<string>).detail;
+      if (!msg) return;
+      setGlobalToast(msg);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setGlobalToast(null), 2600);
+    };
+    window.addEventListener(LIQUID_TOAST_EVENT, onToast);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(LIQUID_TOAST_EVENT, onToast);
+    };
+  }, []);
 
   const handlePreloaderComplete = useCallback(() => {
     writePreloaderSeenToStorage();
@@ -151,13 +174,7 @@ export default function App() {
 
   const exitAdmin = useCallback(() => {
     setIsAdminView(false);
-    const targetUrl =
-      activePage === 'privacidade'
-        ? '/privacidade'
-        : activePage === 'casa'
-          ? '/'
-          : `/#${activePage}`;
-    window.history.pushState(null, '', targetUrl);
+    window.history.pushState(null, '', getUrlForPage(activePage));
   }, [activePage]);
 
   const navigateToPage = useCallback(
@@ -168,13 +185,7 @@ export default function App() {
       }
 
       setActivePage(nextPage);
-      if (nextPage === 'privacidade') {
-        window.history.pushState(null, '', '/privacidade');
-      } else if (nextPage === 'casa') {
-        window.history.pushState(null, '', '/');
-      } else {
-        window.history.pushState(null, '', `/#${nextPage}`);
-      }
+      window.history.pushState(null, '', getUrlForPage(nextPage));
     },
     [activePage, scrollToTop]
   );
@@ -204,7 +215,7 @@ export default function App() {
     [scrollToHomeAnchor]
   );
 
-  // Sincronização de rota (/admin, /privacidade, hash) + atalhos de teclado no desktop
+  // Sincronização de rota (/admin, /privacidade, /demos/*, hash) + atalhos de teclado no desktop
   useEffect(() => {
     const syncRoute = () => {
       const admin = isAdminRoute(window.location.pathname, window.location.hash);
@@ -222,7 +233,9 @@ export default function App() {
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isAdminView || activePage === 'privacidade') return;
+      if (isAdminView || activePage === 'privacidade' || isDemoPage(activePage)) {
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -266,7 +279,7 @@ export default function App() {
   };
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (activePage === 'privacidade') return;
+    if (activePage === 'privacidade' || isDemoPage(activePage)) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (shouldIgnoreGestureTarget(event.target)) return;
 
@@ -346,11 +359,11 @@ export default function App() {
   };
 
   const prevPage =
-    activePage === 'privacidade'
+    activePage === 'privacidade' || isDemoPage(activePage)
       ? null
       : getAdjacentPage(activePage, 'prev', PAGE_ORDER);
   const nextPage =
-    activePage === 'privacidade'
+    activePage === 'privacidade' || isDemoPage(activePage)
       ? null
       : getAdjacentPage(activePage, 'next', PAGE_ORDER);
   const prevMeta = prevPage
@@ -460,6 +473,7 @@ export default function App() {
                         onNavigate={navigateToPage}
                         onScrollToAnchor={scrollToHomeAnchor}
                       />
+                      <ManifestoSection />
                       <ServicesShowcaseSection
                         onSelectServiceAndScrollToPlans={
                           handleSelectServiceAndScrollToPlans
@@ -468,7 +482,8 @@ export default function App() {
                       <CaseStudiesSection
                         customItems={content.customItems}
                         whatsappNumber={content.contact.whatsappNumber}
-                        sectionId="portfolio"
+                        sectionId="demos"
+                        onOpenDemo={navigateToPage}
                       />
                       <ProcessSection />
                       <ServicesPlansSection
@@ -485,6 +500,21 @@ export default function App() {
                         onNavigate={navigateToPage}
                       />
                     </>
+                  )}
+                  {isDemoPage(activePage) && (
+                    <LiveDemoView
+                      pageId={
+                        activePage as
+                          | 'demo-estudo-editorial'
+                          | 'demo-landing-minimal'
+                          | 'demo-social-grid'
+                          | 'demo-catalogo-luxo'
+                      }
+                      whatsappNumber={content.contact.whatsappNumber}
+                      onSelectDemo={navigateToPage}
+                      onBackHome={() => navigateToPage('casa')}
+                      onGoToPlans={handleSelectServiceAndScrollToPlans}
+                    />
                   )}
                   {activePage === 'privacidade' && (
                     <PrivacyPolicySection
@@ -526,72 +556,74 @@ export default function App() {
                 </div>
 
                 {/* Navegação sequencial discreta entre páginas secundárias do arquivo */}
-                {activePage !== 'casa' && activePage !== 'privacidade' && (
-                  <section
-                    aria-label="Navegação sequencial entre páginas"
-                    className="border-t border-white/[0.08] bg-[#050505] py-8"
-                  >
-                    <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-6 lg:px-8">
-                      {prevMeta ? (
-                        <button
-                          type="button"
-                          onClick={() => navigateToPage(prevMeta.id)}
-                          className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F4F4F5] transition-all hover:text-white"
-                        >
-                          <ChevronLeft
-                            className="h-4 w-4 text-[#A1A1AA]"
-                            aria-hidden="true"
-                          />
-                          <span>{prevMeta.shortLabel}</span>
-                        </button>
-                      ) : (
-                        <span />
-                      )}
-
-                      <div
-                        aria-label="Indicador de página"
-                        className="hidden items-center gap-1.5 sm:flex"
-                      >
-                        {PAGE_ORDER.map((pageId) => {
-                          const isCurrent = pageId === activePage;
-                          const meta = NAV_DESTINATIONS.find(
-                            (d) => d.id === pageId
-                          );
-                          return (
-                            <button
-                              key={pageId}
-                              type="button"
-                              onClick={() => navigateToPage(pageId)}
-                              aria-label={`Ir para ${meta?.shortLabel ?? pageId}`}
-                              aria-current={isCurrent ? 'page' : undefined}
-                              className={`h-2 rounded-full transition-all duration-200 ${
-                                isCurrent
-                                  ? 'w-7 bg-white'
-                                  : 'w-2 bg-white/20 hover:bg-white/45'
-                              }`}
+                {activePage !== 'casa' &&
+                  activePage !== 'privacidade' &&
+                  !isDemoPage(activePage) && (
+                    <section
+                      aria-label="Navegação sequencial entre páginas"
+                      className="border-t border-white/[0.08] bg-[#050505] py-8"
+                    >
+                      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-6 lg:px-8">
+                        {prevMeta ? (
+                          <button
+                            type="button"
+                            onClick={() => navigateToPage(prevMeta.id)}
+                            className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F4F4F5] transition-all hover:text-white"
+                          >
+                            <ChevronLeft
+                              className="h-4 w-4 text-[#A1A1AA]"
+                              aria-hidden="true"
                             />
-                          );
-                        })}
-                      </div>
+                            <span>{prevMeta.shortLabel}</span>
+                          </button>
+                        ) : (
+                          <span />
+                        )}
 
-                      {nextMeta ? (
-                        <button
-                          type="button"
-                          onClick={() => navigateToPage(nextMeta.id)}
-                          className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F4F4F5] transition-all hover:text-white"
+                        <div
+                          aria-label="Indicador de página"
+                          className="hidden items-center gap-1.5 sm:flex"
                         >
-                          <span>{nextMeta.shortLabel}</span>
-                          <ChevronRight
-                            className="h-4 w-4 text-[#A1A1AA]"
-                            aria-hidden="true"
-                          />
-                        </button>
-                      ) : (
-                        <span />
-                      )}
-                    </div>
-                  </section>
-                )}
+                          {PAGE_ORDER.map((pageId) => {
+                            const isCurrent = pageId === activePage;
+                            const meta = NAV_DESTINATIONS.find(
+                              (d) => d.id === pageId
+                            );
+                            return (
+                              <button
+                                key={pageId}
+                                type="button"
+                                onClick={() => navigateToPage(pageId)}
+                                aria-label={`Ir para ${meta?.shortLabel ?? pageId}`}
+                                aria-current={isCurrent ? 'page' : undefined}
+                                className={`h-2 rounded-full transition-all duration-200 ${
+                                  isCurrent
+                                    ? 'w-7 bg-white'
+                                    : 'w-2 bg-white/20 hover:bg-white/45'
+                                }`}
+                              />
+                            );
+                          })}
+                        </div>
+
+                        {nextMeta ? (
+                          <button
+                            type="button"
+                            onClick={() => navigateToPage(nextMeta.id)}
+                            className="liquid-glass-button inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs font-medium text-[#F4F4F5] transition-all hover:text-white"
+                          >
+                            <span>{nextMeta.shortLabel}</span>
+                            <ChevronRight
+                              className="h-4 w-4 text-[#A1A1AA]"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+                      </div>
+                    </section>
+                  )}
               </main>
 
               <Footer
@@ -610,6 +642,29 @@ export default function App() {
         {showPreloader && !isAdminView && (
           <SplashPreloader onComplete={handlePreloaderComplete} />
         )}
+
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <AnimatePresence>
+              {globalToast && (
+                <motion.div
+                  role="status"
+                  aria-live="polite"
+                  initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 12, scale: 0.96 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-none fixed bottom-6 left-1/2 z-[95] -translate-x-1/2"
+                >
+                  <div className="liquid-glass flex items-center gap-2.5 rounded-full px-5 py-3 text-xs font-medium text-white whitespace-nowrap">
+                    <Check className="h-4 w-4 text-white" aria-hidden="true" />
+                    <span>{globalToast}</span>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>,
+            document.body
+          )}
       </div>
     </MotionConfig>
   );

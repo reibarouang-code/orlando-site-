@@ -20,21 +20,33 @@ import {
   getProjectCategories,
   getPublicationCategories,
   getSkillCategories,
+  getUrlForPage,
   hasValidationErrors,
+  isDemoPage,
   resolvePageFromLocation,
   sanitizeContactInput,
   validateContactForm,
   validatePortraitFile,
 } from './portfolioLogic';
 
-test('resolvePageFromLocation resolves hash, pathname, aliases, privacidade, and safe fallback', () => {
+test('resolvePageFromLocation, isDemoPage, and getUrlForPage resolve routes and demos cleanly', () => {
   assert.equal(resolvePageFromLocation('/', '#perfil', PAGE_ORDER), 'perfil');
   assert.equal(resolvePageFromLocation('/projetos', '', PAGE_ORDER), 'projetos');
   assert.equal(resolvePageFromLocation('/sobre-mim/', '', PAGE_ORDER), 'sobre');
   assert.equal(resolvePageFromLocation('/privacidade', '', PAGE_ORDER), 'privacidade');
   assert.equal(resolvePageFromLocation('/privacy', '', PAGE_ORDER), 'privacidade');
   assert.equal(resolvePageFromLocation('/', '#politica-de-privacidade', PAGE_ORDER), 'privacidade');
+  assert.equal(resolvePageFromLocation('/demos/estudo-editorial', '', PAGE_ORDER), 'demo-estudo-editorial');
+  assert.equal(resolvePageFromLocation('/demos/landing-minimal', '', PAGE_ORDER), 'demo-landing-minimal');
+  assert.equal(resolvePageFromLocation('/demos/social-grid', '', PAGE_ORDER), 'demo-social-grid');
+  assert.equal(resolvePageFromLocation('/demos/catalogo-luxo', '', PAGE_ORDER), 'demo-catalogo-luxo');
   assert.equal(resolvePageFromLocation('/desconhecida', '', PAGE_ORDER), 'casa');
+
+  assert.equal(isDemoPage('demo-estudo-editorial'), true);
+  assert.equal(isDemoPage('casa'), false);
+  assert.equal(getUrlForPage('demo-estudo-editorial'), '/demos/estudo-editorial');
+  assert.equal(getUrlForPage('privacidade'), '/privacidade');
+  assert.equal(getUrlForPage('casa'), '/');
 });
 
 test('getAdjacentPage navigates cleanly and respects start/end boundaries', () => {
@@ -172,6 +184,8 @@ import {
   DEMO_CASE_STUDIES,
   FALLBACK_WHATSAPP_NUMBER,
   FAQ_ITEMS,
+  INTERACTIVE_DEMOS,
+  MANIFESTO_CONTENT,
   PARTNERSHIPS_CONTENT,
   PAYPAY_DETAILS,
   PRIVACY_POLICY_CONTENT,
@@ -330,30 +344,39 @@ test('admin route detection and Supabase row mappers normalize data safely', () 
   assert.equal(merged.contact.instagramUrl, CONTACT_INFO.instagramUrl);
 });
 
-test('hero editorial copy, services showcase, process, FAQ, privacy policy, and PayPay details are complete', () => {
+test('hero editorial copy, manifesto, 4-service showcase, 4 demos, 4-step process, FAQ, privacy policy, and PayPay details are complete', () => {
   assert.equal(
     SITE_IDENTITY.headline,
     'Design digital, web e presença social com estética atemporal.'
   );
-  assert.equal(
-    SITE_IDENTITY.subheadline,
-    'Direção visual, sites orientados à conversão e gestão estratégica para marcas que procuram rigor, identidade clara e execução direta.'
-  );
+  assert.ok(SITE_IDENTITY.subheadline.includes('Kilamba'));
   assert.ok(SITE_IDENTITY.portrait.imageUrl?.includes('Gemini_Generated_Image_mj5yjdmj5yjdmj5y'));
 
-  assert.equal(STUDIO_SERVICES_SHOWCASE.length, 3);
+  assert.equal(MANIFESTO_CONTENT.pillars.length, 3);
+  assert.ok(MANIFESTO_CONTENT.imageUrl.startsWith('/src/assets/images/'));
+
+  assert.equal(STUDIO_SERVICES_SHOWCASE.length, 4);
   assert.deepEqual(
     STUDIO_SERVICES_SHOWCASE.map((s) => s.romanNumeral),
-    ['I', 'II', 'III']
+    ['I', 'II', 'III', 'IV']
   );
+  for (const serviceItem of STUDIO_SERVICES_SHOWCASE) {
+    assert.ok(serviceItem.imageUrl.startsWith('/src/assets/images/'));
+  }
 
-  assert.equal(WORK_PROCESS_STEPS.length, 3);
+  assert.equal(INTERACTIVE_DEMOS.length, 4);
+  for (const demo of INTERACTIVE_DEMOS) {
+    assert.ok(demo.routePath.startsWith('/demos/'));
+    assert.ok(demo.imageUrl.startsWith('/src/assets/images/'));
+  }
+
+  assert.equal(WORK_PROCESS_STEPS.length, 4);
   assert.deepEqual(
     WORK_PROCESS_STEPS.map((s) => s.number),
-    ['01', '02', '03']
+    ['01', '02', '03', '04']
   );
 
-  assert.equal(FAQ_ITEMS.length, 5);
+  assert.equal(FAQ_ITEMS.length, 6);
   assert.equal(PRIVACY_POLICY_CONTENT.sections.length, 6);
 
   assert.equal(SERVICE_PLANS.length, 4);

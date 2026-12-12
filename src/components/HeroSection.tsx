@@ -11,6 +11,7 @@ import {
 } from '../utils/portfolioLogic';
 import type { HomeAnchorId } from './Navbar';
 import { HeroLiquidCanvas } from './visuals/HeroLiquidCanvas';
+import { StudioGlassSculpture3D } from './visuals/StudioGlassSculpture3D';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface HeroSectionProps {
@@ -98,7 +99,7 @@ export function HeroSection({
                 className="h-1.5 w-1.5 rounded-full bg-white"
               />
               <span className="tracking-[0.02em]">
-                Disponível para novos projetos · {identity.location}
+                {identity.location}
               </span>
             </div>
 
@@ -113,8 +114,8 @@ export function HeroSection({
               {identity.subheadline}
             </p>
 
-            {/* Dois CTAs claros e equilibrados */}
-            <div className="mt-10 flex flex-wrap items-center gap-4">
+            {/* Dois CTAs claros e equilibrados + atalho para demos */}
+            <div className="mt-10 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
                 onClick={() => onScrollToAnchor('planos')}
@@ -135,6 +136,15 @@ export function HeroSection({
                   <span>Falar no WhatsApp</span>
                 </a>
               )}
+
+              <button
+                type="button"
+                onClick={() => onScrollToAnchor('demos')}
+                className="inline-flex min-h-[48px] items-center gap-1.5 px-3 py-2 text-xs font-medium tracking-[0.04em] text-[#A1A1AA] transition-colors hover:text-white whitespace-nowrap"
+              >
+                <span>Explorar demos ao vivo</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             </div>
 
             {/* Navegação editorial discreta para as páginas de arquivo do portfólio */}
@@ -181,11 +191,24 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* Coluna 40% (5 cols): Retrato oficial preservado em moldura editorial Liquid Glass */}
+          {/* Coluna 40% (5 cols): Retrato oficial preservado + Escultura 3D em vidro escuro e platina sem sobreposição de blur */}
           <div
             style={{ transform: `translate3d(0, ${-parallaxOffset * 0.45}px, 0)` }}
-            className="animate-page-fade lg:col-span-5"
+            className="animate-page-fade relative lg:col-span-5"
           >
+            {/* Escultura 3D desobstruída (sem backdrop-filter sobre o canvas WebGL) */}
+            <div className="pointer-events-none mx-auto mb-4 flex items-center justify-between gap-4 overflow-hidden rounded-[22px] border border-white/12 bg-[#08080A] px-4 py-2 sm:px-5">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#A1A1AA]">
+                  Objeto 3D · Vidro &amp; Platina
+                </p>
+                <p className="mt-1 truncate text-xs font-medium text-[#F4F4F5]">
+                  Direção Criativa · Tempo Real
+                </p>
+              </div>
+              <StudioGlassSculpture3D className="h-28 w-28 shrink-0 sm:h-32 sm:w-32" />
+            </div>
+
             <figure className="liquid-glass overflow-hidden rounded-[28px] p-3.5 sm:p-4">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-[#0B0B0D]">
                 {portraitUrl ? (
@@ -207,12 +230,12 @@ export function HeroSection({
                 )}
               </div>
 
-              <figcaption className="mt-3.5 flex items-center justify-between px-1.5 text-xs">
+              <figcaption className="mt-3.5 flex items-center justify-between gap-3 px-1.5 text-xs">
                 <span className="font-medium text-[#F4F4F5]">
                   Orlando Alfredo — Digital Creative
                 </span>
                 <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A1A1AA]">
-                  Luanda
+                  Kilamba, Angola
                 </span>
               </figcaption>
             </figure>

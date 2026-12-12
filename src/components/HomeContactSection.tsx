@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Check, Copy, Instagram } from 'lucide-react';
 import type { ContactInfoConfig, PageId } from '../data/portfolioData';
 import {
@@ -8,6 +6,7 @@ import {
   resolveEffectiveWhatsAppNumber,
   sanitizeExternalLinkUrl,
 } from '../utils/portfolioLogic';
+import { emitLiquidToast } from '../utils/toastBus';
 import { ScrollReveal } from './ScrollReveal';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -16,11 +15,41 @@ interface HomeContactSectionProps {
   onNavigate: (page: PageId) => void;
 }
 
+async function copyContactValueSafe(value: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // fallback abaixo
+  }
+
+  if (typeof document !== 'undefined') {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = value;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 export function HomeContactSection({
   contact,
   onNavigate,
 }: HomeContactSectionProps) {
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [copiedField, setCopiedField] = useState<'email' | 'whatsapp' | null>(null);
 
   const effectiveWhatsApp = resolveEffectiveWhatsAppNumber(
     contact.whatsappNumber
@@ -33,42 +62,24 @@ export function HomeContactSection({
   const emailAddress = contact.professionalEmail || 'orlandoalfredo46@gmail.com';
 
   useEffect(() => {
-    if (!toastMessage) return;
-    const timer = window.setTimeout(() => setToastMessage(null), 2800);
+    if (!copiedField) return;
+    const timer = window.setTimeout(() => {
+      setCopiedField(null);
+    }, 2800);
     return () => window.clearTimeout(timer);
-  }, [toastMessage]);
+  }, [copiedField]);
 
-  const handleCopyEmail = async () => {
-    let copied = false;
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(emailAddress);
-        copied = true;
-      }
-    } catch {
-      // fallback below
-    }
-
-    if (!copied && typeof document !== 'undefined') {
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = emailAddress;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        copied = document.execCommand('copy');
-        document.body.removeChild(textarea);
-      } catch {
-        copied = false;
-      }
-    }
-
-    setToastMessage(
+  const handleCopy = async (
+    field: 'email' | 'whatsapp',
+    value: string,
+    label: string
+  ) => {
+    const copied = await copyContactValueSafe(value);
+    setCopiedField(field);
+    emitLiquidToast(
       copied
-        ? 'E-mail copiado para a área de transferência'
-        : `E-mail: ${emailAddress}`
+        ? `${label} copiado para a área de transferência`
+        : `${label}: ${value}`
     );
   };
 
@@ -84,7 +95,7 @@ export function HomeContactSection({
             <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
               <div className="max-w-2xl">
                 <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
-                  Iniciar Conversa
+                  Iniciar Conversa · {contact.locationLabel}
                 </p>
                 <h2
                   id="home-contactos-titulo"
@@ -126,10 +137,27 @@ export function HomeContactSection({
 
                 <button
                   type="button"
-                  onClick={handleCopyEmail}
-                  className="liquid-glass-button inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-medium text-white hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap"
+                  onClick={() =>
+                    void handleCopy('whatsapp', effectiveWhatsApp, 'WhatsApp')
+                  }
+                  className="liquid-glass-button inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium text-white hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap"
                 >
-                  {toastMessage ? (
+                  {copiedField === 'whatsapp' ? (
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>Copiar WhatsApp</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    void handleCopy('email', emailAddress, 'E-mail')
+                  }
+                  className="liquid-glass-button inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium text-white hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap"
+                >
+                  {copiedField === 'email' ? (
                     <Check className="h-4 w-4" aria-hidden="true" />
                   ) : (
                     <Copy className="h-4 w-4" aria-hidden="true" />
@@ -142,15 +170,14 @@ export function HomeContactSection({
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#A1A1AA]">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 <span className="font-mono">{emailAddress}</span>
-                <span className="font-mono">
-                  {effectiveWhatsApp}
-                </span>
+                <span className="font-mono">{effectiveWhatsApp}</span>
+                <span className="font-mono">{contact.instagramHandle}</span>
               </div>
 
               <button
                 type="button"
                 onClick={() => onNavigate('contactos')}
-                className="inline-flex items-center gap-1.5 font-medium text-white transition-opacity hover:opacity-75"
+                className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-white transition-opacity hover:opacity-75"
               >
                 <span>Abrir formulário de projeto</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -159,30 +186,6 @@ export function HomeContactSection({
           </div>
         </ScrollReveal>
       </div>
-
-      {/* Liquid Glass Toast ao copiar e-mail (via Portal para viewport real) */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {toastMessage && (
-              <motion.div
-                role="status"
-                aria-live="polite"
-                initial={{ opacity: 0, y: 16, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 12, scale: 0.96 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2"
-              >
-                <div className="liquid-glass flex items-center gap-2.5 rounded-full px-5 py-3 text-xs font-medium text-white whitespace-nowrap">
-                  <Check className="h-4 w-4 text-white" aria-hidden="true" />
-                  <span>{toastMessage}</span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
     </section>
   );
 }

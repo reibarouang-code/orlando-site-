@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
-import type { PageId } from '../data/portfolioData';
+import { ArrowUpRight, Instagram, Menu, X } from 'lucide-react';
+import { CONTACT_INFO, type PageId } from '../data/portfolioData';
+import { buildWhatsAppUrl, resolveEffectiveWhatsAppNumber } from '../utils/portfolioLogic';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 export type HomeAnchorId =
+  | 'manifesto'
   | 'servicos'
-  | 'portfolio'
+  | 'demos'
   | 'processo'
   | 'planos'
   | 'faq'
@@ -18,14 +21,17 @@ interface NavbarProps {
 }
 
 const HOME_ANCHOR_LINKS: { id: HomeAnchorId; label: string }[] = [
+  { id: 'manifesto', label: 'Manifesto' },
   { id: 'servicos', label: 'Serviços' },
-  { id: 'portfolio', label: 'Portfólio' },
+  { id: 'demos', label: 'Demos' },
   { id: 'processo', label: 'Processo' },
   { id: 'planos', label: 'Planos' },
   { id: 'faq', label: 'FAQ' },
 ];
 
 const SECONDARY_LINKS: { id: PageId; label: string }[] = [
+  { id: 'demo-estudo-editorial', label: 'Demo · Estudo Editorial' },
+  { id: 'demo-landing-minimal', label: 'Demo · Landing Minimalista' },
   { id: 'perfil', label: 'Perfil' },
   { id: 'sobre', label: 'Sobre mim' },
   { id: 'projetos', label: 'Projetos completos' },
@@ -46,6 +52,12 @@ export function Navbar({
     damping: 32,
     restDelta: 0.001,
   });
+
+  const effectiveWhatsApp = resolveEffectiveWhatsAppNumber(CONTACT_INFO.whatsappNumber);
+  const whatsappUrl = buildWhatsAppUrl(
+    effectiveWhatsApp,
+    CONTACT_INFO.whatsappDefaultMessage
+  );
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -81,17 +93,17 @@ export function Navbar({
         />
       </div>
 
-      {/* DESKTOP: Cápsula Liquid Glass flutuante centrada no topo */}
+      {/* DESKTOP: Cápsula Liquid Glass flutuante centrada no topo (linha única) */}
       <header className="fixed top-4 left-1/2 z-50 hidden w-auto max-w-[calc(100vw-32px)] -translate-x-1/2 lg:block">
         <nav
           aria-label="Navegação principal"
-          className="liquid-glass relative flex items-center gap-2 rounded-full px-2.5 py-1.5"
+          className="liquid-glass relative flex items-center gap-1.5 rounded-full px-2.5 py-1.5"
         >
           <button
             type="button"
             onClick={() => handlePageClick('casa')}
             aria-label="ORLANDO — Voltar ao início"
-            className="flex min-h-[44px] items-center rounded-full px-4 font-serif text-base font-semibold tracking-[0.2em] text-white transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
+            className="flex min-h-[44px] items-center rounded-full px-3.5 font-serif text-base font-semibold tracking-[0.2em] text-white transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
           >
             ORLANDO
           </button>
@@ -107,7 +119,7 @@ export function Navbar({
                 key={item.id}
                 type="button"
                 onClick={() => handleAnchorClick(item.id)}
-                className="min-h-[44px] rounded-full px-3.5 py-2 text-xs font-medium tracking-[0.04em] text-[#A1A1AA] transition-colors duration-200 hover:bg-white/[0.06] hover:text-white whitespace-nowrap shrink-0"
+                className="min-h-[44px] rounded-full px-3 py-2 text-xs font-medium tracking-[0.03em] text-[#A1A1AA] transition-colors duration-200 hover:bg-white/[0.06] hover:text-white whitespace-nowrap shrink-0"
               >
                 {item.label}
               </button>
@@ -122,7 +134,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => handleAnchorClick('contactos')}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-white px-5 py-2 text-xs font-semibold tracking-[0.03em] text-[#050505] transition-transform duration-200 hover:bg-[#F4F4F5] active:scale-[0.98] whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-white px-4.5 py-2 text-xs font-semibold tracking-[0.03em] text-[#050505] transition-transform duration-200 hover:bg-[#F4F4F5] active:scale-[0.98] whitespace-nowrap shrink-0"
           >
             <span>Iniciar Projeto</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -207,7 +219,7 @@ export function Navbar({
 
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
-                  Páginas do Portfólio
+                  Demos &amp; Arquivo
                 </p>
                 <div className="mt-2.5 grid grid-cols-1 gap-2">
                   {SECONDARY_LINKS.map((link) => {
@@ -234,14 +246,30 @@ export function Navbar({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleAnchorClick('contactos')}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#050505]"
-              >
-                <span>Iniciar Projeto Agora</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              {/* Ações rápidas oficiais no mobile drawer (>= 44px) */}
+              <div className="grid grid-cols-1 gap-2.5 pt-1">
+                {whatsappUrl && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#050505]"
+                  >
+                    <WhatsAppIcon className="h-4 w-4 text-[#050505]" />
+                    <span>WhatsApp ({effectiveWhatsApp})</span>
+                  </a>
+                )}
+
+                <a
+                  href={CONTACT_INFO.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="liquid-glass-button flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-white"
+                >
+                  <Instagram className="h-4 w-4" aria-hidden="true" />
+                  <span>Instagram ({CONTACT_INFO.instagramHandle})</span>
+                </a>
+              </div>
             </div>
           </motion.div>
         )}

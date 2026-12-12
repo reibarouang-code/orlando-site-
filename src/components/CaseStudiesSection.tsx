@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowUpRight, X } from 'lucide-react';
-import type { CaseStudyItem, CustomContentItem } from '../data/portfolioData';
+import { ArrowUpRight, Eye, X } from 'lucide-react';
+import type {
+  CaseStudyItem,
+  CustomContentItem,
+  PageId,
+} from '../data/portfolioData';
 import {
   buildCaseStudyWhatsAppUrl,
   buildVisualPortfolioGallery,
@@ -10,10 +14,7 @@ import {
   getCaseStudyCategories,
 } from '../utils/portfolioLogic';
 import { computeCascadeDelay } from '../utils/smoothScrollLogic';
-import {
-  handleGlassPointerLeave,
-  handleGlassPointerMove,
-} from '../utils/useGlassSheen';
+import { handleCardTiltLeave, handleCardTiltMove } from '../utils/useCardTilt3D';
 import { inferNicheLoopVariant } from '../utils/nicheMediaLogic';
 import { ResilientImage } from './ResilientImage';
 import { SCROLL_VIEWPORT_CONFIG, ScrollReveal } from './ScrollReveal';
@@ -24,12 +25,14 @@ interface CaseStudiesSectionProps {
   customItems: CustomContentItem[];
   whatsappNumber: string | null | undefined;
   sectionId?: string;
+  onOpenDemo?: (page: PageId) => void;
 }
 
 export function CaseStudiesSection({
   customItems,
   whatsappNumber,
-  sectionId = 'portfolio',
+  sectionId = 'demos',
+  onOpenDemo,
 }: CaseStudiesSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
   const [activeCase, setActiveCase] = useState<CaseStudyItem | null>(null);
@@ -50,6 +53,10 @@ export function CaseStudiesSection({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeCase]);
 
+  const handleOpenItem = (item: CaseStudyItem) => {
+    setActiveCase(item);
+  };
+
   return (
     <section
       id={sectionId}
@@ -60,26 +67,26 @@ export function CaseStudiesSection({
         <ScrollReveal className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
-              Portfólio Selecionado
+              Demos Interativas &amp; Estudos Conceituais
             </p>
             <h2
               id={`${sectionId}-titulo`}
               className="font-display-section mt-4 font-serif font-medium tracking-[-0.015em] text-white"
             >
-              Trabalhos concebidos com intenção visual e resultado mensurável.
+              Demonstrações funcionais e conceitos construídos para teste real.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
               {cloudCount > 0
                 ? `${cloudCount} ${
                     cloudCount === 1 ? 'projeto publicado' : 'projetos publicados'
-                  } com seleção demonstrativa de direção criativa e web.`
-                : 'Seleção editorial de identidade visual, interfaces web, redes sociais e automação.'}
+                  } com seleção interativa e protótipos navegáveis.`
+                : 'Em vez de inventar clientes passados, disponibilizo 4 protótipos interativos navegáveis dentro do site e 4 estudos conceituais para avaliar a execução.'}
             </p>
           </div>
 
           <div
             role="group"
-            aria-label="Filtrar projetos por categoria"
+            aria-label="Filtrar demos por categoria"
             data-no-swipe="true"
             className="no-scrollbar flex max-w-full items-center gap-1.5 self-start overflow-x-auto rounded-full border border-white/12 bg-white/[0.03] p-1.5 lg:self-auto shrink-0"
           >
@@ -107,7 +114,8 @@ export function CaseStudiesSection({
         <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
           {visibleCases.map((item, idx) => {
             const isHeroTile = idx === 0 && visibleCases.length === 8;
-            const useShowcase = Boolean(item.videoUrl) || !item.imageUrl || idx < 3;
+            const useShowcase = Boolean(item.videoUrl) || !item.imageUrl;
+            const hasLiveRoute = Boolean(item.demoRoute && onOpenDemo);
 
             return (
               <motion.article
@@ -120,15 +128,15 @@ export function CaseStudiesSection({
                   delay: computeCascadeDelay(idx, 3, 0.08),
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                onPointerMove={handleGlassPointerMove}
-                onPointerLeave={handleGlassPointerLeave}
+                onPointerMove={handleCardTiltMove}
+                onPointerLeave={handleCardTiltLeave}
                 className={`liquid-glass-card liquid-glass-hover group flex flex-col justify-between overflow-hidden rounded-[24px] ${
                   isHeroTile ? 'lg:col-span-2' : ''
                 }`}
               >
                 <button
                   type="button"
-                  onClick={() => setActiveCase(item)}
+                  onClick={() => handleOpenItem(item)}
                   className="flex flex-1 flex-col text-left focus-visible:outline-none"
                 >
                   <div className="w-full overflow-hidden border-b border-white/[0.08]">
@@ -157,7 +165,7 @@ export function CaseStudiesSection({
                             ? 'aspect-[16/10] lg:aspect-[16/8]'
                             : 'aspect-[16/10]'
                         }
-                        imgClassName="grayscale-[85%] contrast-[1.06] transition-all duration-700 ease-out group-hover:scale-105 group-hover:grayscale-[35%]"
+                        imgClassName="grayscale-[35%] contrast-[1.06] transition-all duration-700 ease-out group-hover:scale-105 group-hover:grayscale-0"
                       />
                     )}
                   </div>
@@ -183,23 +191,46 @@ export function CaseStudiesSection({
                         {item.whatWasDone}
                       </p>
                     </div>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-white/[0.08] pt-4 text-xs font-medium text-[#F4F4F5]">
-                      <span>Ver detalhes do projeto</span>
-                      <ArrowUpRight
-                        className="h-4 w-4 text-[#A1A1AA] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
-                        aria-hidden="true"
-                      />
-                    </div>
                   </div>
                 </button>
+
+                <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] px-6 py-4 text-xs font-medium text-[#F4F4F5] sm:px-7">
+                  {hasLiveRoute ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenDemo!(item.demoRoute!)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 text-white transition-opacity hover:opacity-80"
+                    >
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Abrir Demo Interativa</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenItem(item)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 text-[#F4F4F5] transition-colors hover:text-white"
+                    >
+                      <span>Ver conceito completo</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenItem(item)}
+                    className="min-h-[38px] px-2 text-[#A1A1AA] transition-colors hover:text-white"
+                  >
+                    Ficha
+                  </button>
+                </div>
               </motion.article>
             );
           })}
         </div>
       </div>
 
-      {/* Modal Liquid Glass com detalhes completos do projeto (via Portal para viewport real) */}
+      {/* Modal Liquid Glass com ficha do conceito ou entrada na demo ao vivo */}
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
@@ -227,7 +258,7 @@ export function CaseStudiesSection({
                   <button
                     type="button"
                     onClick={() => setActiveCase(null)}
-                    aria-label="Fechar detalhes do projeto"
+                    aria-label="Fechar detalhes da demonstração"
                     className="absolute top-5 right-5 z-10 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/15 bg-black/50 text-white transition-colors hover:bg-white/15"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
@@ -251,7 +282,7 @@ export function CaseStudiesSection({
                         fallbackTitle={activeCase.title}
                         fallbackCategory={activeCase.category}
                         aspectClassName="aspect-[16/9]"
-                        imgClassName="grayscale-[55%] contrast-[1.05]"
+                        imgClassName="grayscale-[25%] contrast-[1.05]"
                       />
                     )}
                   </div>
@@ -277,7 +308,7 @@ export function CaseStudiesSection({
                   <div className="mt-6 grid grid-cols-1 gap-5 border-t border-white/[0.08] pt-6 sm:grid-cols-2">
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A1A1AA]">
-                        O que foi executado
+                        O que está construído
                       </p>
                       <p className="mt-2 text-sm leading-relaxed text-[#F4F4F5]">
                         {activeCase.whatWasDone}
@@ -286,7 +317,7 @@ export function CaseStudiesSection({
 
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A1A1AA]">
-                        Impacto &amp; Resultado
+                        Como testar &amp; aplicar
                       </p>
                       <p className="mt-2 text-sm leading-relaxed text-white">
                         {activeCase.result}
@@ -295,13 +326,22 @@ export function CaseStudiesSection({
                   </div>
 
                   <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-white/[0.08] pt-6">
-                    <button
-                      type="button"
-                      onClick={() => setActiveCase(null)}
-                      className="min-h-[46px] rounded-full border border-white/15 px-5 py-2.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:text-white"
-                    >
-                      Fechar
-                    </button>
+                    {activeCase.demoRoute && onOpenDemo && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const route = activeCase.demoRoute!;
+                          setActiveCase(null);
+                          onOpenDemo(route);
+                        }}
+                        className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-semibold text-[#050505] transition-colors hover:bg-[#F4F4F5]"
+                      >
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                        <span>Abrir Demo Interativa</span>
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+
                     <a
                       href={buildCaseStudyWhatsAppUrl(
                         whatsappNumber,
@@ -310,10 +350,10 @@ export function CaseStudiesSection({
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-semibold text-[#050505] transition-colors hover:bg-[#F4F4F5]"
+                      className="liquid-glass-button inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-medium text-white transition-colors hover:border-white/40"
                     >
-                      <WhatsAppIcon className="h-4 w-4 text-[#050505]" />
-                      <span>Quero algo parecido</span>
+                      <WhatsAppIcon className="h-4 w-4 text-white" />
+                      <span>Quero algo semelhante</span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   </div>
