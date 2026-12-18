@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { ArrowUpRight, Instagram, Menu, X } from 'lucide-react';
 import { CONTACT_INFO, type PageId } from '../data/portfolioData';
 import { buildWhatsAppUrl, resolveEffectiveWhatsAppNumber } from '../utils/portfolioLogic';
+import { BrandMark } from './BrandMark';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 export type HomeAnchorId =
@@ -103,9 +104,10 @@ export function Navbar({
             type="button"
             onClick={() => handlePageClick('casa')}
             aria-label="ORLANDO — Voltar ao início"
-            className="flex min-h-[44px] items-center rounded-full px-3.5 font-serif text-base font-semibold tracking-[0.2em] text-white transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
+            className="flex min-h-[44px] items-center gap-2 rounded-full px-3 font-serif text-base font-semibold tracking-[0.2em] text-white transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
           >
-            ORLANDO
+            <BrandMark variant="inline" decorative className="h-5 w-5" />
+            <span>ORLANDO</span>
           </button>
 
           <span
@@ -148,9 +150,11 @@ export function Navbar({
           <button
             type="button"
             onClick={() => handlePageClick('casa')}
-            className="flex min-h-[44px] items-center rounded-full px-3 font-serif text-sm font-semibold tracking-[0.2em] text-white"
+            aria-label="ORLANDO — Voltar ao início"
+            className="flex min-h-[44px] items-center gap-2 rounded-full px-2.5 font-serif text-sm font-semibold tracking-[0.2em] text-white"
           >
-            ORLANDO
+            <BrandMark variant="inline" decorative className="h-[18px] w-[18px]" />
+            <span>ORLANDO</span>
           </button>
 
           <div className="flex items-center gap-1.5">

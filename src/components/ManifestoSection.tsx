@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { MANIFESTO_CONTENT } from '../data/portfolioData';
+import { BrandMark } from './BrandMark';
 import { SCROLL_VIEWPORT_CONFIG, ScrollReveal } from './ScrollReveal';
 
 export function ManifestoSection() {
@@ -12,9 +13,17 @@ export function ManifestoSection() {
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           <ScrollReveal className="lg:col-span-5">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
-              {MANIFESTO_CONTENT.kicker}
-            </p>
+            <div className="flex items-center gap-3.5">
+              <BrandMark
+                variant="avatar"
+                shape="circle"
+                decorative
+                className="h-12 w-12 shrink-0"
+              />
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A1A1AA]">
+                {MANIFESTO_CONTENT.kicker}
+              </p>
+            </div>
             <h2
               id="manifesto-titulo"
               className="font-display-section mt-4 font-serif font-medium tracking-[-0.015em] text-white"

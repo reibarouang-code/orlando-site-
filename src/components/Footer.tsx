@@ -12,6 +12,7 @@ import {
   resolveEffectiveWhatsAppNumber,
 } from '../utils/portfolioLogic';
 import type { HomeAnchorId } from './Navbar';
+import { BrandMark } from './BrandMark';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FooterProps {
@@ -44,10 +45,17 @@ export function Footer({
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Coluna 1: Marca e Origem */}
           <div className="md:col-span-5">
-            <p className="font-serif text-2xl font-medium tracking-[0.14em] text-white">
-              {identity.name}
-            </p>
-            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
+            <div className="flex items-center gap-2.5">
+              <BrandMark
+                variant="inline"
+                decorative
+                className="h-6 w-6 opacity-95"
+              />
+              <p className="font-serif text-2xl font-medium tracking-[0.14em] text-white">
+                {identity.name}
+              </p>
+            </div>
+            <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#A1A1AA]">
               {identity.descriptor} · Kilamba, Angola
             </p>
             <p className="mt-5 font-serif text-lg italic text-[#F4F4F5]">
@@ -191,9 +199,16 @@ export function Footer({
         </div>
 
         <div className="mt-12 flex flex-col justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#A1A1AA] sm:flex-row sm:items-center">
-          <p>
-            © 2026 ORLANDO | DIGITAL CREATIVE · Kilamba, Angola · Todos os direitos reservados.
-          </p>
+          <div className="flex items-center gap-2.5">
+            <BrandMark
+              variant="watermark"
+              decorative
+              className="h-5 w-5 opacity-60 transition-opacity duration-200 hover:opacity-100"
+            />
+            <p>
+              © 2026 ORLANDO | DIGITAL CREATIVE · Kilamba, Angola · Todos os direitos reservados.
+            </p>
+          </div>
 
           <div className="flex flex-wrap items-center gap-5">
             <a

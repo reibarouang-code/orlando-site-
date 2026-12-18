@@ -9,6 +9,7 @@ import {
   handleGlassPointerLeave,
   handleGlassPointerMove,
 } from '../utils/useGlassSheen';
+import { BrandMark } from './BrandMark';
 
 interface AboutSectionProps {
   onNavigate: (page: PageId) => void;
@@ -22,11 +23,19 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Coluna editorial esquerda com imagem de estudo */}
+          {/* Coluna editorial esquerda com avatar do símbolo pessoal e imagem de estudo */}
           <div className="lg:col-span-4">
-            <p className="font-mono text-xs font-medium tracking-[0.22em] text-[#A1A1AA]">
-              Identidade Intelectual
-            </p>
+            <div className="mb-6 flex items-center gap-4">
+              <BrandMark
+                variant="avatar"
+                shape="circle"
+                alt="Símbolo pessoal de Orlando Alfredo"
+                className="h-16 w-16 shrink-0 sm:h-[72px] sm:w-[72px]"
+              />
+              <p className="font-mono text-xs font-medium tracking-[0.22em] text-[#A1A1AA]">
+                Identidade Intelectual
+              </p>
+            </div>
             <h1
               id="sobre-titulo"
               className="mt-4 font-serif text-4xl font-medium leading-tight text-white sm:text-5xl"
